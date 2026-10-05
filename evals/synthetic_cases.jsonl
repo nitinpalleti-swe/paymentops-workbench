@@ -1,0 +1,3 @@
+{"caseId":"CASE-DEMO-001","paymentStatus":"FAILED","failureCode":"PROCESSOR_TIMEOUT","expectedRecommendation":"RETRY_LATER"}
+{"caseId":"CASE-DEMO-002","paymentStatus":"SUCCEEDED","failureCode":null,"expectedRecommendation":"NO_ACTION"}
+{"caseId":"CASE-DEMO-003","paymentStatus":"FAILED","failureCode":"DECLINED","expectedRecommendation":"REVIEW_DECLINE"}
