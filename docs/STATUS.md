@@ -31,6 +31,10 @@ Selection notes: Spring's official 3.5 system requirements confirm Java 17–25 
 - `make health` with services running — exit `0`: AI returned `{"status":"UP","service":"ai"}`; Spring returned `{"status":"UP"}`.
 - `make smoke` — exit `0`: `PASS: Spring returned the deterministic Python recommendation.`
 - Browser acceptance — clicked **Investigate synthetic case** at `http://localhost:5173`; the visible UI rendered `DETERMINISTIC-MOCK`, `RETRY_LATER`, the expected summary, and both evidence values.
+- Local prerequisites installed through Homebrew: unified IntelliJ IDEA `2026.2.3`, Colima `0.10.3`, Docker CLI `29.8.2`, Docker Compose `5.6.0`, and Python `3.12.15`.
+- `colima start --cpu 2 --memory 4 --disk 30` — Docker context `colima` started successfully using macOS Virtualization Framework.
+- `make db-up` and `docker compose ps` — PostgreSQL 17 container reached `healthy` on port `5432`.
+- `SELECT extversion FROM pg_extension WHERE extname = 'vector'` — returned `0.8.6`.
 
 Repairs made during verification:
 
@@ -40,10 +44,11 @@ Repairs made during verification:
 
 ## Pending / blockers
 
-- Docker and Docker Compose are not installed, so PostgreSQL startup and its health check cannot be run today unless that external prerequisite is installed.
+- No local prerequisite blocker remains. PostgreSQL/pgvector startup has been verified.
 - Bedrock is intentionally not configured or called. AWS access and spend approval are not prerequisites for today's deterministic slice.
 - PostgreSQL is not yet wired to Spring; Compose establishes the reproducible local data service only.
 - Maven is currently running on JDK `25.0.2` while the project compiles for Java 21. This is supported by Spring Boot 3.5.16, but setting `JAVA_HOME` to a Java 21 JDK would align build and target runtimes.
+- The existing `.venv` remains on Python `3.9.6` to preserve the tested checkpoint. Python `3.12.15` is installed but migration and dependency upgrades have not been started.
 
 ## Exact commands
 
@@ -61,4 +66,4 @@ make smoke
 
 ## Next action (next session, not today)
 
-Install/start Docker Desktop, run `make db-up`, verify the pgvector extension, then add a first persisted synthetic investigation with a repository-level integration test. Do not begin Bedrock integration until the deterministic eval contract and explicit AWS budget/access decision are in place.
+Recreate the AI virtual environment with Python 3.12, update its pinned dependencies in one controlled change, and rerun `make test` plus `make smoke`. Then add a first persisted synthetic investigation with a repository-level PostgreSQL integration test. Do not begin Bedrock integration until the deterministic eval contract and explicit AWS budget/access decision are in place.

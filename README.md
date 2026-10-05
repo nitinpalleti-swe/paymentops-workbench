@@ -13,8 +13,8 @@ A local-first portfolio project for investigating **synthetic payment cases** an
 
 - Node.js 18+ or 20+ (this repo was verified with Node `22.5.1`) and npm `10.8.2`
 - Java 21 and Maven 3.6.3+ (compiled with `--release 21`; Maven `3.9.15` ran on JDK `25.0.2`)
-- Python 3.9+ for the pinned FastAPI line (verified with Python `3.9.6`)
-- Docker with Compose for PostgreSQL only (not installed on the verification machine; see `docs/STATUS.md`)
+- Python 3.9+ for the currently pinned FastAPI line (verified with Python `3.9.6`; Homebrew Python `3.12.15` is installed for the next controlled upgrade)
+- Docker with Compose for PostgreSQL (verified with Colima `0.10.3`, Docker CLI `29.8.2`, and Compose `5.6.0`)
 - `make` and `curl`
 
 Current Vite releases require newer Node patch levels, so the repo intentionally pins Vite 6, whose official compatibility guidance includes Node 18, 20, and 22. Spring Boot 3.5.16 supports Java 17–25 and Maven 3.6.3+. FastAPI is pinned to the last project-selected Python 3.9-compatible line because the current FastAPI release requires Python 3.10+.
@@ -42,9 +42,10 @@ make dev-web
 
 Open <http://localhost:5173>, then select **Investigate synthetic case**. The expected recommendation is `RETRY_LATER` with source `deterministic-mock`.
 
-Optional database (once Docker is installed):
+Optional database:
 
 ```bash
+colima start
 make db-up
 ```
 
