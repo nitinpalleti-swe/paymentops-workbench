@@ -18,7 +18,17 @@ dev-ai:
 	.venv/bin/python -m uvicorn app.main:app --app-dir services/ai --reload --port 8000
 
 db-up:
-	docker compose up -d postgres
+	docker compose up -d --wait postgres
+
+.PHONY: db-migrate db-seed cases-check
+db-migrate:
+	python3.12 scripts/database.py migrate
+
+db-seed: db-migrate
+	python3.12 scripts/database.py seed
+
+cases-check:
+	python3.12 scripts/check_cases.py
 
 db-down:
 	docker compose down

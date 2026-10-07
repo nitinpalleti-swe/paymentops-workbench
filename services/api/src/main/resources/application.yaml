@@ -1,5 +1,12 @@
 server:
   port: 8080
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:55432/paymentops}
+    username: ${POSTGRES_USER:paymentops}
+    password: ${POSTGRES_PASSWORD:paymentops_local_only}
 
 management:
   endpoints:

@@ -1,13 +1,13 @@
 # Payment Investigation Workbench
 
-A local-first portfolio project for investigating **synthetic payment cases** and for building a reusable AI evaluation gate. It never initiates or moves money. Today's vertical slice sends one synthetic case from a minimal React UI through a Spring Boot business API to a deterministic FastAPI mock. No Bedrock or other paid service is called.
+A local-first project for investigating **synthetic payment cases** and building a reusable AI evaluation gate. The case browser reads PostgreSQL through Spring, displays event histories, and highlights deterministic evidence gaps. It requires no LLM, FastAPI, or external system and never initiates money movement.
 
 ## Service boundaries
 
 - `apps/web` (port `5173`) owns the operator experience. It collects a synthetic case and calls only the Spring API.
 - `services/api` (port `8080`) owns business-facing contracts, validation, and orchestration. It is the trust boundary between the browser and AI service.
 - `services/ai` (port `8000`) owns model-facing behavior. For now it implements a deterministic rules-based mock with a stable response contract.
-- PostgreSQL + pgvector (port `5432`) is provisioned for later persistence/evaluation work but is deliberately not on today's request path.
+- PostgreSQL + pgvector (host port `55432`, container port `5432`) stores cases, event deliveries, and versioned synthetic policies. The host port avoids a pre-existing local PostgreSQL server on `5432`.
 
 ## Prerequisites
 
@@ -16,6 +16,7 @@ A local-first portfolio project for investigating **synthetic payment cases** an
 - Python 3.9+ for the currently pinned FastAPI line (verified with Python `3.9.6`; Homebrew Python `3.12.15` is installed for the next controlled upgrade)
 - Docker with Compose for PostgreSQL (verified with Colima `0.10.3`, Docker CLI `29.8.2`, and Compose `5.6.0`)
 - `make` and `curl`
+- Python `3.12` for the standard-library migration, seed, and live acceptance scripts (`python3.12` is already installed)
 
 Current Vite releases require newer Node patch levels, so the repo intentionally pins Vite 6, whose official compatibility guidance includes Node 18, 20, and 22. Spring Boot 3.5.16 supports Java 17–25 and Maven 3.6.3+. FastAPI is pinned to the last project-selected Python 3.9-compatible line because the current FastAPI release requires Python 3.10+.
 
@@ -30,34 +31,49 @@ make setup
 
 The `.env` copy is optional for today's path; checked-in local defaults are already safe and synthetic.
 
-## Start locally
+## Start the case browser
 
-Use three terminals from the repository root:
-
-```bash
-make dev-ai
-make dev-api
-make dev-web
-```
-
-Open <http://localhost:5173>, then select **Investigate synthetic case**. The expected recommendation is `RETRY_LATER` with source `deterministic-mock`.
-
-Optional database:
+From the repository root, prepare the database:
 
 ```bash
 colima start
 make db-up
+make db-seed
+```
+
+Then use two terminals: `make dev-api` and `make dev-web`. Open <http://localhost:5173>. Each demo tenant has five cases. Select cases to inspect ordered events, flags and policy versions. Tenant selection is not authentication; this is a local synthetic demo.
+
+`make db-seed` applies unapplied migrations and loads `fixtures/v1/dataset.json`. Repeating it does not change existing fixture rows. Applied migration and fixture checksums are enforced; do not edit applied versions. New schema changes require a new `V002__*.sql` file. The fixture loader currently selects v1 explicitly; a future fixture release needs a deliberate loader update.
+
+Configuration: Compose reads the root `.env`; Spring and Vite consume exported environment variables, not that file automatically. With the checked-in defaults no `.env` is required. If you override `POSTGRES_PORT`, also export a matching `DATABASE_URL` before starting Spring. Export matching `POSTGRES_USER`/`POSTGRES_PASSWORD` for Spring when customizing Compose credentials. No secrets belong in frontend variables.
+
+To stop local work (database volume preserved):
+
+```bash
+# Ctrl-C in the API and web terminals
+make db-down
+colima stop
 ```
 
 ## Verify
 
 ```bash
 make test
-make health       # services must already be running
-make smoke        # AI and API must already be running
+make cases-check  # PostgreSQL and Spring running; repeats migration/seed and checks all 10 examples
+curl --fail http://localhost:8080/actuator/health
 ```
 
-## One request, end to end
+`make test` builds React and runs Java/Python unit tests without a running database or FastAPI server. `make cases-check` is the live PostgreSQL integration acceptance check; it expects only the v1 fixture release in the local development database.
+
+## One case request, end to end
+
+React requests `GET /api/cases/CASE-003?tenantId=TENANT-ALPHA`. Spring looks up that tenant's case and orders stored deliveries by occurrence time, receipt time, then event ID. It detects two deliveries with the same provider event ID, adds a `DUPLICATE_EVENT` flag with evidence IDs and `POL-DUPLICATE@1`, and returns the policy text. React renders these facts. No model interprets them.
+
+The dataset's payment status is a recorded fixture fact, not inferred from the last arrival. The delay rule uses the fixed `observedAt` timestamp, so examples do not change as wall-clock time advances. Duplicate delivery does not prove a duplicate charge; a missing event does not prove an operation never happened. See `fixtures/README.md` for the human review exercise and development-data limitations.
+
+## Earlier Python mock demo (optional)
+
+The earlier button remains in a collapsed section. Start `make dev-ai` to use it; `make health` and `make smoke` remain checks for that earlier path.
 
 1. React posts the synthetic `CASE-DEMO-001` request to `POST /api/investigations/analyze` on Spring.
 2. Spring validates the browser contract and maps it to `POST /v1/analyze` on FastAPI.

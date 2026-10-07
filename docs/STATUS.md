@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-10-04 (America/Chicago)
+Last updated: 2026-10-06 (America/Chicago)
 
 ## Purpose and safety boundary
 
@@ -8,22 +8,38 @@ Payment Investigation Workbench is a portfolio-grade, local-first system for inv
 
 ## Done today
 
-- Created the empty repository scaffold: React UI, Spring business API, FastAPI AI service, pgvector Compose, `evals`, `infra`, docs, and scripts.
-- Wired one synthetic request React → Spring → deterministic Python mock. No paid or external AI calls exist.
-- Added Spring and FastAPI health endpoints, contract validation, service tests, a live smoke script, `.env.example`, `.gitignore`, and Make targets.
-- Pinned project versions and documented the service contracts and exact startup path.
+- Reused the existing repository, with clean starting Git state and no applicable AGENTS.md files. Used one agent.
+- Added versioned synthetic development fixtures: 10 cases, 22 event deliveries, 2 tenants, 6 short policies with IDs/versions/effective dates, and authored expected facts/source IDs. These are NOT held-out evaluation data.
+- Added transactional SQL migration V001 and checksum-protected, idempotent fixture loading using Python standard library and Compose psql. No new ORM or migration framework.
+- Added Spring JDBC case-list/detail APIs with tenant-scoped queries, deterministic timeline ordering, rule flags, cited event IDs and versioned policy text.
+- Updated the existing React screen with case/tenant selection, recorded facts, flags, timelines and policies. Preserved the optional earlier Python mock demo.
+- Resolved a local PostgreSQL port collision by moving this project's host port to 55432; retained the existing server on 5432. API and database bind to loopback.
+- Passed live acceptance and UI checks without FastAPI, an LLM, Bedrock, or external systems.
+- After verification, stopped the API, web server, project database container and Colima; named database volume retained for restart.
 
 ## Versions selected
 
 - React `19.3.0`, React DOM `19.3.0`
 - Vite `6.4.3`, `@vitejs/plugin-react` `4.3.4` (Vite 6 supports the installed Node 22.5.1; 6.4.3 includes fixes for advisories affecting 6.4.1)
 - Spring Boot `3.5.16`, Java release `21`
+- Spring JDBC `6.2.19`, PostgreSQL JDBC `42.7.11` (managed by the existing Spring Boot parent)
 - FastAPI `0.115.12`, Uvicorn `0.34.2`, Pydantic `2.11.5`, pytest `8.3.5`, HTTPX `0.28.1`
 - PostgreSQL 17 + pgvector image `pgvector/pgvector:0.8.6-pg17-bookworm`
+- Running database verified as PostgreSQL `17.11`, pgvector `0.8.6`; new scripts use Python `3.12.15` without third-party dependencies.
 
 Selection notes: Spring's official 3.5 system requirements confirm Java 17–25 and Maven 3.6.3+. Vite 6 official docs support Node 18, 20, and 22. The current FastAPI release requires Python 3.10+, so the AI service is intentionally pinned to a Python 3.9-compatible release for this machine's Python 3.9.6. pgvector's official image publishes the pinned PostgreSQL 17 tag.
 
-## Actual verification evidence
+## Today's actual verification evidence
+
+Full command results and observed UI evidence: `docs/ACCEPTANCE-2026-10-06.md`.
+
+- `make test` — exit 0: React build (30 modules), 6 Java tests, 2 Python tests passed.
+- `make cases-check` — exit 0 after one focused repair: migration/seed twice with identical complete table snapshots; exact counts 2/10/22/6; all 10 cases' facts/flags/source IDs/order; wrong-tenant/missing 404; missing/blank tenant 400; unknown tenant empty; Spring health UP.
+- Browser — CASE-001, CASE-002, CASE-003 visibly showed the correct distinct timelines and flags; tenant switch to Beta showed CASE-006 with both expected flags.
+- `git diff --check` passed; filenames-only credential-pattern scan had no matches; `.env`, `private/`, dependencies and build outputs remain ignored.
+- First live run failed with HTTP 500 because localhost:5432 was an existing PostgreSQL instance without the paymentops role. Repair attempt 1 changed this project's default port to 55432; rerun passed. No second repair loop needed.
+
+## Previous checkpoint evidence (2026-10-04)
 
 - `make setup` — exit `0`; created `.venv`, installed pinned Python packages, and generated `apps/web/package-lock.json`.
 - `npm audit --json` after updating Vite from vulnerable `6.4.1` to `6.4.3` — exit `0`; `0` vulnerabilities.
@@ -46,24 +62,30 @@ Repairs made during verification:
 
 - No local prerequisite blocker remains. PostgreSQL/pgvector startup has been verified.
 - Bedrock is intentionally not configured or called. AWS access and spend approval are not prerequisites for today's deterministic slice.
-- PostgreSQL is not yet wired to Spring; Compose establishes the reproducible local data service only.
+- Human domain review of invented policies, scenario realism and authored expected facts is pending. Passing these known examples does not establish model quality or payment correctness.
+- Tenant IDs scope reads but are caller-controlled, not authenticated authorization. No production multi-tenant claim, pagination, provider ingestion, or live payment operations.
+- The v1 seed loader is explicitly scoped to this release. A later fixture version and changes to policy semantics need a deliberate loader/rule update; never edit an applied version.
 - Maven is currently running on JDK `25.0.2` while the project compiles for Java 21. This is supported by Spring Boot 3.5.16, but setting `JAVA_HOME` to a Java 21 JDK would align build and target runtimes.
 - The existing `.venv` remains on Python `3.9.6` to preserve the tested checkpoint. Python `3.12.15` is installed but migration and dependency upgrades have not been started.
 
 ## Exact commands
 
 ```bash
-make setup
-make test
-# terminals 1–3
-make dev-ai
+colima start
+make db-up
+make db-seed
+# terminal 1
 make dev-api
+# terminal 2
 make dev-web
-# terminal 4
-make health
-make smoke
+# terminal 3
+make test
+make cases-check
+# stop API/web with Ctrl-C, then preserve volume while stopping database
+make db-down
+colima stop
 ```
 
 ## Next action (next session, not today)
 
-Recreate the AI virtual environment with Python 3.12, update its pinned dependencies in one controlled change, and rerun `make test` plus `make smoke`. Then add a first persisted synthetic investigation with a repository-level PostgreSQL integration test. Do not begin Bedrock integration until the deterministic eval contract and explicit AWS budget/access decision are in place.
+Human-review `fixtures/v1/expected-facts.json` and the six policies against the event histories. Record corrections as a new version. Then agree the next session's Eval Gate contract and separate future held-out data plan. Python service migration to 3.12 remains deferred. No cloud account/budget choice was added or changed; Bedrock still requires an explicit decision before use. Stop here for today's scope.

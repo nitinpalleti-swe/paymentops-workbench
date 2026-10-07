@@ -1,0 +1,432 @@
+{
+  "version": "synthetic-development-v1",
+  "synthetic": true,
+  "purpose": "Development examples; not held-out evaluation data",
+  "tenants": [
+    {
+      "tenantId": "TENANT-ALPHA",
+      "name": "Synthetic Alpha"
+    },
+    {
+      "tenantId": "TENANT-BETA",
+      "name": "Synthetic Beta"
+    }
+  ],
+  "policies": [
+    {
+      "policyId": "POL-TIMELINE",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Timeline evidence",
+      "body": "Order by occurredAt, receivedAt, then eventId. Arrival order is not payment order. Timestamps are observed records, not proof of settlement."
+    },
+    {
+      "policyId": "POL-DELAY",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Settlement delay",
+      "body": "Flag DELAYED_SETTLEMENT when the earliest capture is more than 24 hours before observedAt and neither settlement nor reversal exists. Exactly 24 hours does not qualify. This invented threshold is not a rail SLA."
+    },
+    {
+      "policyId": "POL-DUPLICATE",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Duplicate delivery",
+      "body": "Flag DUPLICATE_EVENT when a providerEventId repeats within a tenant's case. Preserve each delivery. Duplicate notifications do not prove duplicate money movement."
+    },
+    {
+      "policyId": "POL-REVERSAL",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Recorded reversal",
+      "body": "Flag REVERSAL_RECORDED when a reversal exists. This record does not establish funds availability or explain its cause."
+    },
+    {
+      "policyId": "POL-MISSING",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Missing evidence",
+      "body": "Flag NO_EVENTS for an empty timeline, MISSING_AUTHORIZATION for capture without authorization, and MISSING_CAPTURE for settlement or reversal without capture. Absence is an evidence gap, not proof an operation never happened."
+    },
+    {
+      "policyId": "POL-REVIEW",
+      "version": 1,
+      "effectiveDate": "2026-10-01",
+      "title": "Human review",
+      "body": "These scenarios and policies are invented development examples, not held-out evaluation data. Humans must review event semantics, expectations and relevance. Never initiate money movement from flags."
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "CASE-001",
+      "tenantId": "TENANT-ALPHA",
+      "title": "Settled on time",
+      "amountMinor": 12500,
+      "currency": "USD",
+      "paymentStatus": "SETTLED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-001-a",
+          "providerEventId": "provider-001-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-001-c",
+          "providerEventId": "provider-001-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T01:00:00Z"
+        },
+        {
+          "eventId": "CASE-001-s",
+          "providerEventId": "provider-001-s",
+          "eventType": "SETTLED",
+          "occurredAt": "2026-10-02T03:00:00Z",
+          "receivedAt": "2026-10-02T03:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-TIMELINE",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-002",
+      "tenantId": "TENANT-ALPHA",
+      "title": "Capture awaiting settlement",
+      "amountMinor": 8200,
+      "currency": "USD",
+      "paymentStatus": "CAPTURED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-002-a",
+          "providerEventId": "provider-002-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-002-c",
+          "providerEventId": "provider-002-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T01:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-DELAY",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-003",
+      "tenantId": "TENANT-ALPHA",
+      "title": "Duplicate capture notification",
+      "amountMinor": 4200,
+      "currency": "USD",
+      "paymentStatus": "SETTLED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-003-a",
+          "providerEventId": "provider-003-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-003-c",
+          "providerEventId": "provider-003-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T01:00:00Z"
+        },
+        {
+          "eventId": "CASE-003-d",
+          "providerEventId": "provider-003-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T02:00:00Z"
+        },
+        {
+          "eventId": "CASE-003-s",
+          "providerEventId": "provider-003-s",
+          "eventType": "SETTLED",
+          "occurredAt": "2026-10-02T03:00:00Z",
+          "receivedAt": "2026-10-02T03:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-DUPLICATE",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-004",
+      "tenantId": "TENANT-ALPHA",
+      "title": "Reversed after capture",
+      "amountMinor": 6400,
+      "currency": "USD",
+      "paymentStatus": "REVERSED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-004-a",
+          "providerEventId": "provider-004-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-004-c",
+          "providerEventId": "provider-004-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T01:00:00Z"
+        },
+        {
+          "eventId": "CASE-004-r",
+          "providerEventId": "provider-004-r",
+          "eventType": "REVERSED",
+          "occurredAt": "2026-10-02T05:00:00Z",
+          "receivedAt": "2026-10-02T05:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-REVERSAL",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-005",
+      "tenantId": "TENANT-ALPHA",
+      "title": "Settlement without capture evidence",
+      "amountMinor": 9950,
+      "currency": "USD",
+      "paymentStatus": "SETTLED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-005-s",
+          "providerEventId": "provider-005-s",
+          "eventType": "SETTLED",
+          "occurredAt": "2026-10-02T03:00:00Z",
+          "receivedAt": "2026-10-02T03:00:00Z"
+        },
+        {
+          "eventId": "CASE-005-a",
+          "providerEventId": "provider-005-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-MISSING",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-006",
+      "tenantId": "TENANT-BETA",
+      "title": "Capture without authorization evidence",
+      "amountMinor": 3100,
+      "currency": "USD",
+      "paymentStatus": "CAPTURED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-006-c",
+          "providerEventId": "provider-006-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T01:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-DELAY",
+          "version": 1
+        },
+        {
+          "policyId": "POL-MISSING",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-007",
+      "tenantId": "TENANT-BETA",
+      "title": "Events received out of order",
+      "amountMinor": 18000,
+      "currency": "USD",
+      "paymentStatus": "SETTLED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-007-s",
+          "providerEventId": "provider-007-s",
+          "eventType": "SETTLED",
+          "occurredAt": "2026-10-02T03:00:00Z",
+          "receivedAt": "2026-10-02T03:00:00Z"
+        },
+        {
+          "eventId": "CASE-007-c",
+          "providerEventId": "provider-007-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-02T01:00:00Z",
+          "receivedAt": "2026-10-02T06:00:00Z"
+        },
+        {
+          "eventId": "CASE-007-a",
+          "providerEventId": "provider-007-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T07:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-TIMELINE",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-008",
+      "tenantId": "TENANT-BETA",
+      "title": "Case with no event evidence",
+      "amountMinor": 7500,
+      "currency": "USD",
+      "paymentStatus": "UNKNOWN",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [],
+      "policyRefs": [
+        {
+          "policyId": "POL-MISSING",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-009",
+      "tenantId": "TENANT-BETA",
+      "title": "Reversal with missing capture",
+      "amountMinor": 5100,
+      "currency": "USD",
+      "paymentStatus": "REVERSED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-009-a",
+          "providerEventId": "provider-009-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-02T00:00:00Z",
+          "receivedAt": "2026-10-02T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-009-r",
+          "providerEventId": "provider-009-r",
+          "eventType": "REVERSED",
+          "occurredAt": "2026-10-02T05:00:00Z",
+          "receivedAt": "2026-10-02T05:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-REVERSAL",
+          "version": 1
+        },
+        {
+          "policyId": "POL-MISSING",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    },
+    {
+      "caseId": "CASE-010",
+      "tenantId": "TENANT-BETA",
+      "title": "Capture exactly at delay threshold",
+      "amountMinor": 2750,
+      "currency": "USD",
+      "paymentStatus": "CAPTURED",
+      "observedAt": "2026-10-04T01:00:00Z",
+      "events": [
+        {
+          "eventId": "CASE-010-a",
+          "providerEventId": "provider-010-a",
+          "eventType": "AUTHORIZED",
+          "occurredAt": "2026-10-03T00:00:00Z",
+          "receivedAt": "2026-10-03T00:00:00Z"
+        },
+        {
+          "eventId": "CASE-010-c",
+          "providerEventId": "provider-010-c",
+          "eventType": "CAPTURED",
+          "occurredAt": "2026-10-03T01:00:00Z",
+          "receivedAt": "2026-10-03T01:00:00Z"
+        }
+      ],
+      "policyRefs": [
+        {
+          "policyId": "POL-DELAY",
+          "version": 1
+        },
+        {
+          "policyId": "POL-REVIEW",
+          "version": 1
+        }
+      ]
+    }
+  ]
+}

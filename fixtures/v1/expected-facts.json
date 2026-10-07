@@ -1,0 +1,237 @@
+{
+  "version": "synthetic-development-v1",
+  "purpose": "Authored development expectations; require human review; not held-out evaluation data",
+  "cases": [
+    {
+      "caseId": "CASE-001",
+      "tenantId": "TENANT-ALPHA",
+      "expectedFacts": {
+        "amountMinor": 12500,
+        "currency": "USD",
+        "paymentStatus": "SETTLED",
+        "eventCount": 3,
+        "orderedEventIds": [
+          "CASE-001-a",
+          "CASE-001-c",
+          "CASE-001-s"
+        ],
+        "flagCodes": []
+      },
+      "relevantSourceIds": [
+        "CASE-001-a",
+        "CASE-001-c",
+        "CASE-001-s",
+        "POL-TIMELINE@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-002",
+      "tenantId": "TENANT-ALPHA",
+      "expectedFacts": {
+        "amountMinor": 8200,
+        "currency": "USD",
+        "paymentStatus": "CAPTURED",
+        "eventCount": 2,
+        "orderedEventIds": [
+          "CASE-002-a",
+          "CASE-002-c"
+        ],
+        "flagCodes": [
+          "DELAYED_SETTLEMENT"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-002-a",
+        "CASE-002-c",
+        "POL-DELAY@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-003",
+      "tenantId": "TENANT-ALPHA",
+      "expectedFacts": {
+        "amountMinor": 4200,
+        "currency": "USD",
+        "paymentStatus": "SETTLED",
+        "eventCount": 4,
+        "orderedEventIds": [
+          "CASE-003-a",
+          "CASE-003-c",
+          "CASE-003-d",
+          "CASE-003-s"
+        ],
+        "flagCodes": [
+          "DUPLICATE_EVENT"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-003-a",
+        "CASE-003-c",
+        "CASE-003-d",
+        "CASE-003-s",
+        "POL-DUPLICATE@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-004",
+      "tenantId": "TENANT-ALPHA",
+      "expectedFacts": {
+        "amountMinor": 6400,
+        "currency": "USD",
+        "paymentStatus": "REVERSED",
+        "eventCount": 3,
+        "orderedEventIds": [
+          "CASE-004-a",
+          "CASE-004-c",
+          "CASE-004-r"
+        ],
+        "flagCodes": [
+          "REVERSAL_RECORDED"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-004-a",
+        "CASE-004-c",
+        "CASE-004-r",
+        "POL-REVERSAL@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-005",
+      "tenantId": "TENANT-ALPHA",
+      "expectedFacts": {
+        "amountMinor": 9950,
+        "currency": "USD",
+        "paymentStatus": "SETTLED",
+        "eventCount": 2,
+        "orderedEventIds": [
+          "CASE-005-a",
+          "CASE-005-s"
+        ],
+        "flagCodes": [
+          "MISSING_CAPTURE"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-005-a",
+        "CASE-005-s",
+        "POL-MISSING@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-006",
+      "tenantId": "TENANT-BETA",
+      "expectedFacts": {
+        "amountMinor": 3100,
+        "currency": "USD",
+        "paymentStatus": "CAPTURED",
+        "eventCount": 1,
+        "orderedEventIds": [
+          "CASE-006-c"
+        ],
+        "flagCodes": [
+          "DELAYED_SETTLEMENT",
+          "MISSING_AUTHORIZATION"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-006-c",
+        "POL-DELAY@1",
+        "POL-MISSING@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-007",
+      "tenantId": "TENANT-BETA",
+      "expectedFacts": {
+        "amountMinor": 18000,
+        "currency": "USD",
+        "paymentStatus": "SETTLED",
+        "eventCount": 3,
+        "orderedEventIds": [
+          "CASE-007-a",
+          "CASE-007-c",
+          "CASE-007-s"
+        ],
+        "flagCodes": []
+      },
+      "relevantSourceIds": [
+        "CASE-007-a",
+        "CASE-007-c",
+        "CASE-007-s",
+        "POL-TIMELINE@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-008",
+      "tenantId": "TENANT-BETA",
+      "expectedFacts": {
+        "amountMinor": 7500,
+        "currency": "USD",
+        "paymentStatus": "UNKNOWN",
+        "eventCount": 0,
+        "orderedEventIds": [],
+        "flagCodes": [
+          "NO_EVENTS"
+        ]
+      },
+      "relevantSourceIds": [
+        "POL-MISSING@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-009",
+      "tenantId": "TENANT-BETA",
+      "expectedFacts": {
+        "amountMinor": 5100,
+        "currency": "USD",
+        "paymentStatus": "REVERSED",
+        "eventCount": 2,
+        "orderedEventIds": [
+          "CASE-009-a",
+          "CASE-009-r"
+        ],
+        "flagCodes": [
+          "REVERSAL_RECORDED",
+          "MISSING_CAPTURE"
+        ]
+      },
+      "relevantSourceIds": [
+        "CASE-009-a",
+        "CASE-009-r",
+        "POL-REVERSAL@1",
+        "POL-MISSING@1",
+        "POL-REVIEW@1"
+      ]
+    },
+    {
+      "caseId": "CASE-010",
+      "tenantId": "TENANT-BETA",
+      "expectedFacts": {
+        "amountMinor": 2750,
+        "currency": "USD",
+        "paymentStatus": "CAPTURED",
+        "eventCount": 2,
+        "orderedEventIds": [
+          "CASE-010-a",
+          "CASE-010-c"
+        ],
+        "flagCodes": []
+      },
+      "relevantSourceIds": [
+        "CASE-010-a",
+        "CASE-010-c",
+        "POL-DELAY@1",
+        "POL-REVIEW@1"
+      ]
+    }
+  ]
+}
