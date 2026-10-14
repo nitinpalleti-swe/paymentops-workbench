@@ -1,12 +1,30 @@
 # Project Status
 
-Last updated: 2026-10-06 (America/Chicago)
+Last updated: 2026-10-13 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
 
-## Done today
+## Done today (2026-10-13)
+
+- Reused the clean existing repository and its deterministic case/timeline path. No applicable `AGENTS.md` file was present; used one agent and made no cloud, Bedrock, paid-model, or money-moving call.
+- Added a small Python `ModelAdapter` interface and offline `DeterministicMockAdapter`. FastAPI now owns Pydantic request/response schemas with `case_id`, `issue_category`, source-cited `facts`, `missing_info`, `next_step`, `review_status`, and the explicit `success`, `insufficient_evidence`, and `provider_error` states.
+- Rejected unknown source IDs on requests and malformed or unknown-citation adapter output before it can be shown as success. Adapter failures and deadlines become structured `provider_error` responses.
+- Added FastAPI's bounded async adapter call (250 ms local default) and Spring's configurable HTTP connect/read deadline (`AI_DEADLINE_MS`, default 750 ms). Both retain the case in human review on failure.
+- Connected the existing case screen to `POST /api/cases/{caseId}/analysis?tenantId=...`. Spring derives the adapter request from tenant-scoped stored case facts, deterministic timeline, rule flags, and policy versions; it does not trust UI evidence.
+- Updated the UI to show state, next step, missing information, source-cited facts, and structured errors rather than fabricated success. The timeline remains deterministic and independently visible.
+- Updated `docs/CONTRACTS.md` and `README.md` with exact schema, boundary responsibilities, deadlines, async-versus-blocking explanation, and the distinction between schema validity and factual correctness.
+- First focused repair: the preserved Python 3.9.6 environment rejected `X | None` annotations. Replaced them with `Optional[...]`; this is compatible with the deliberately pinned local FastAPI checkpoint.
+
+## Today’s actual verification evidence (2026-10-13)
+
+- `make test` — exit 0 after the one focused Python 3.9 compatibility repair: Vite production build (29 modules), Spring 7 tests, and FastAPI 5 tests passed offline.
+- FastAPI tests cover valid deterministic output, malformed adapter output, unknown input source ID (`422`), and a simulated adapter timeout. Java test covers construction of source-cited request facts from deterministic data.
+- `git diff --check` — exit 0 before final documentation edits; final repository check follows this update.
+- Live local acceptance passed: FastAPI and Spring health endpoints were UP; `CASE-003` returned source-cited `success`; `CASE-008` returned source-cited `insufficient_evidence` and its missing event timeline. Browser observation confirmed both states are rendered explicitly. See `docs/ACCEPTANCE-2026-10-13.md` for exact commands and observed output.
+
+## Done today (2026-10-06)
 
 - Reused the existing repository, with clean starting Git state and no applicable AGENTS.md files. Used one agent.
 - Added versioned synthetic development fixtures: 10 cases, 22 event deliveries, 2 tenants, 6 short policies with IDs/versions/effective dates, and authored expected facts/source IDs. These are NOT held-out evaluation data.

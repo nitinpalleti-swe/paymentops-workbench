@@ -6,7 +6,7 @@ A local-first project for investigating **synthetic payment cases** and building
 
 - `apps/web` (port `5173`) owns the operator experience. It collects a synthetic case and calls only the Spring API.
 - `services/api` (port `8080`) owns business-facing contracts, validation, and orchestration. It is the trust boundary between the browser and AI service.
-- `services/ai` (port `8000`) owns model-facing behavior. For now it implements a deterministic rules-based mock with a stable response contract.
+- `services/ai` (port `8000`) owns model-facing behavior. For now it implements a deterministic, schema-validated mock with a stable response contract.
 - PostgreSQL + pgvector (host port `55432`, container port `5432`) stores cases, event deliveries, and versioned synthetic policies. The host port avoids a pre-existing local PostgreSQL server on `5432`.
 
 ## Prerequisites
@@ -71,15 +71,10 @@ React requests `GET /api/cases/CASE-003?tenantId=TENANT-ALPHA`. Spring looks up 
 
 The dataset's payment status is a recorded fixture fact, not inferred from the last arrival. The delay rule uses the fixed `observedAt` timestamp, so examples do not change as wall-clock time advances. Duplicate delivery does not prove a duplicate charge; a missing event does not prove an operation never happened. See `fixtures/README.md` for the human review exercise and development-data limitations.
 
-## Earlier Python mock demo (optional)
+## Offline adapter review (optional)
 
-The earlier button remains in a collapsed section. Start `make dev-ai` to use it; `make health` and `make smoke` remain checks for that earlier path.
+Start `make dev-ai` as well as the database, Spring, and web services. The selected case shows **Run deterministic adapter review**. Its request starts in React but contains no browser-provided evidence: Spring reads the case data and constructs cited facts, then FastAPI validates both that request and the adapter's raw response. The UI renders `success`, `insufficient_evidence`, or `provider_error` explicitly.
 
-1. React posts the synthetic `CASE-DEMO-001` request to `POST /api/investigations/analyze` on Spring.
-2. Spring validates the browser contract and maps it to `POST /v1/analyze` on FastAPI.
-3. FastAPI applies a deterministic rule (`PROCESSOR_TIMEOUT` → `RETRY_LATER`) and returns evidence. It performs no model or network call.
-4. Spring returns the typed response to React, which renders the recommendation, summary, and evidence.
-
-The boundary is intentional: a future model provider can change behind FastAPI without exposing it to the UI, while Spring remains the place for payment-domain policy and authorization.
+The boundary is intentional: a future model provider can change behind FastAPI without exposing it to the UI, while Spring remains the place for payment-domain policy and authorization. `success` means the response was structurally valid and source-cited; it is not a claim that the investigation conclusion is factually correct. See `docs/CONTRACTS.md` for the complete schema and deadline behavior.
 
 See `docs/STATUS.md` for the exact checkpoint and `docs/CONTRACTS.md` for the request/response contract.

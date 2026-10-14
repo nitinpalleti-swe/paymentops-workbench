@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import MockAnalysis from './MockAnalysis.jsx'
 
 const API = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
@@ -10,12 +9,15 @@ export default function App() {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [analysis, setAnalysis] = useState(null)
+  const [analysisLoading, setAnalysisLoading] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
     setCases([])
     setSelected('')
     setDetail(null)
+    setAnalysis(null)
     setError('')
     setLoading(true)
     fetch(`${API}/api/cases?tenantId=${encodeURIComponent(tenant)}`, { signal: controller.signal })
@@ -30,6 +32,7 @@ export default function App() {
     if (!selected) return
     const controller = new AbortController()
     setDetail(null)
+    setAnalysis(null)
     setError('')
     fetch(`${API}/api/cases/${encodeURIComponent(selected)}?tenantId=${encodeURIComponent(tenant)}`,
       { signal: controller.signal })
@@ -44,6 +47,20 @@ export default function App() {
     setDetail(null)
     setCases([])
     setTenant(value)
+  }
+
+  async function requestAnalysis() {
+    setAnalysisLoading(true)
+    setAnalysis(null)
+    try {
+      const response = await fetch(`${API}/api/cases/${encodeURIComponent(selected)}/analysis?tenantId=${encodeURIComponent(tenant)}`, { method: 'POST' })
+      if (!response.ok) throw new Error(`Analysis returned HTTP ${response.status}`)
+      setAnalysis(await response.json())
+    } catch (requestError) {
+      setAnalysis({ state: 'provider_error', error: { code: 'browser_request_failed', message: requestError.message, retryable: true }, missing_info: [], facts: [], next_step: 'Keep the case in human review.', review_status: 'required', source: 'browser-boundary' })
+    } finally {
+      setAnalysisLoading(false)
+    }
   }
 
   return <main>
@@ -91,7 +108,21 @@ export default function App() {
         <summary>{p.policyId}@{p.version}: {p.title} — effective {p.effectiveDate}</summary>
         <p>{p.body}</p>
       </details>)}
+      <section className="analysis" aria-live="polite" aria-labelledby="analysis-title">
+        <h3 id="analysis-title">Offline adapter review</h3>
+        <p>The adapter receives only Spring-selected, source-cited synthetic facts. It cannot move money.</p>
+        <button onClick={requestAnalysis} disabled={analysisLoading}>
+          {analysisLoading ? 'Checking contract…' : 'Run deterministic adapter review'}
+        </button>
+        {analysis && <div className={`result state-${analysis.state}`}>
+          <strong>{analysis.state}</strong><span> · {analysis.review_status}</span>
+          <p>{analysis.next_step}</p>
+          {analysis.missing_info?.length > 0 && <p>Missing information: {analysis.missing_info.join(', ')}</p>}
+          {analysis.error && <p className="error">{analysis.error.code}: {analysis.error.message}</p>}
+          {analysis.facts?.length > 0 && <ul>{analysis.facts.map(f => <li key={f.fact_id}>{f.fact_id}: {f.value} <small>({f.source_ids.join(', ')})</small></li>)}</ul>}
+          <small>Response source: {analysis.source}</small>
+        </div>}
+      </section>
     </section>}
-    <details className="legacy"><summary>Earlier deterministic Python demo (requires FastAPI)</summary><MockAnalysis /></details>
   </main>
 }

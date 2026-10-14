@@ -1,0 +1,38 @@
+package com.paymentops.api;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.time.Duration;
+import java.util.List;
+
+import static com.paymentops.api.AiReviewModels.*;
+
+@Service
+class AiReviewService {
+    private final RestClient aiClient;
+
+    AiReviewService(RestClient.Builder builder, @Value("${paymentops.ai-base-url}") String aiBaseUrl,
+                    @Value("${paymentops.ai-deadline-ms:750}") int deadlineMs) {
+        var requestFactory = new SimpleClientHttpRequestFactory();
+        requestFactory.setConnectTimeout(Duration.ofMillis(deadlineMs));
+        requestFactory.setReadTimeout(Duration.ofMillis(deadlineMs));
+        this.aiClient = builder.baseUrl(aiBaseUrl).requestFactory(requestFactory).build();
+    }
+
+    ReviewResponse review(ReviewRequest request) {
+        try {
+            var response = aiClient.post().uri("/v1/analyze").body(request).retrieve().body(ReviewResponse.class);
+            if (response == null) throw new RestClientException("AI service returned an empty response");
+            return response;
+        } catch (RestClientException ex) {
+            return new ReviewResponse(request.caseId(), "provider_error", request.issueCategory(), List.of(),
+                    List.of("Validated adapter response"),
+                    "Keep the case in human review; do not infer an investigation outcome.", "required",
+                    "spring-boundary", new BoundaryError("ai_boundary_unavailable", "AI boundary did not return before its deadline.", true));
+        }
+    }
+}
