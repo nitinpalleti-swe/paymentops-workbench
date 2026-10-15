@@ -14,6 +14,7 @@ A local-first project for investigating **synthetic payment cases** and building
 - Node.js 18+ or 20+ (this repo was verified with Node `22.5.1`) and npm `10.8.2`
 - Java 21 and Maven 3.6.3+ (compiled with `--release 21`; Maven `3.9.15` ran on JDK `25.0.2`)
 - Python 3.9+ for the currently pinned FastAPI line (verified with Python `3.9.6`; Homebrew Python `3.12.15` is installed for the next controlled upgrade)
+- Boto3 `1.42.97` for the optional Bedrock Converse adapter. This is the newest package-index release compatible with the preserved Python 3.9.6 environment; it includes the `Converse` service operation. It is installed by `make setup`.
 - Docker with Compose for PostgreSQL (verified with Colima `0.10.3`, Docker CLI `29.8.2`, and Compose `5.6.0`)
 - `make` and `curl`
 - Python `3.12` for the standard-library migration, seed, and live acceptance scripts (`python3.12` is already installed)
@@ -78,3 +79,9 @@ Start `make dev-ai` as well as the database, Spring, and web services. The selec
 The boundary is intentional: a future model provider can change behind FastAPI without exposing it to the UI, while Spring remains the place for payment-domain policy and authorization. `success` means the response was structurally valid and source-cited; it is not a claim that the investigation conclusion is factually correct. See `docs/CONTRACTS.md` for the complete schema and deadline behavior.
 
 See `docs/STATUS.md` for the exact checkpoint and `docs/CONTRACTS.md` for the request/response contract.
+
+## Optional Bedrock smoke path
+
+Mock mode is the default and is the only mode used by `make test`. Bedrock mode has no hardcoded model ID or credentials: it uses Boto3's standard AWS credential chain and requires a selected `BEDROCK_REGION` plus a model or inference-profile ID discovered in that Region. It bounds output to 256 tokens by default, times out, retries at most one transient failure, and records safe usage metadata in the response. Do not set AWS keys in `.env`.
+
+See `docs/CONTRACTS.md` for the discovery commands, exact settings, and the maximum-three-request smoke procedure. Do not invoke a model until the account's access and spend approval are confirmed.

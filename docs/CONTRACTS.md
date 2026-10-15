@@ -53,3 +53,29 @@ Spring sends this JSON to `POST /v1/analyze`:
 Schema validity is not factual correctness: it proves fields, identifiers, and allowed citations have the expected shape, not that a conclusion about a payment is true. The deterministic facts remain visible in the UI for human review. FastAPI's endpoint is async so it can await the bounded adapter operation without blocking its event loop; the mock's potentially blocking adapter work is moved to a worker thread. Spring's synchronous HTTP client has explicit timeouts, so a missing provider cannot tie up a request indefinitely.
 
 No endpoint authorizes, captures, refunds, or otherwise moves money.
+
+## Optional Bedrock Converse adapter
+
+The FastAPI service defaults to `PAYMENTOPS_ADAPTER_MODE=mock`. In that mode it imports no AWS credential, contacts no AWS endpoint, and remains the only mode used by automated tests.
+
+`PAYMENTOPS_ADAPTER_MODE=bedrock` requires all of the following environment-only settings:
+
+- `BEDROCK_REGION`: the deliberately selected AWS Region.
+- `BEDROCK_MODEL_ID`: an ID discovered in that Region using the account's standard AWS SDK credential chain. It can be a compatible foundation model or inference profile ID; it is never guessed or checked into this repository.
+- Optional bounds: `BEDROCK_MAX_OUTPUT_TOKENS` (default `256`, maximum `1024`) and `BEDROCK_TIMEOUT_SECONDS` (default `8`). The outer FastAPI deadline defaults to 9 seconds in Bedrock mode.
+
+The adapter uses `boto3.client("bedrock-runtime")` and `Converse` with the default AWS credential chain. It submits one system instruction and one JSON payload containing only synthetic source-cited facts. Temperature is `0`, output is bounded by `maxTokens`, the SDK's own retry is disabled, and the adapter allows at most one retry for `InternalServerException`, `ModelNotReadyException`, `ServiceUnavailableException`, or `ThrottlingException`.
+
+The model is prompted to return one JSON object conforming to this contract. The existing output validator still enforces schema, matching `case_id`, and allowed evidence IDs. A real result records safe operational metadata in `model_run`: provider, discovered model/profile ID, selected Region, prompt version (`payment-investigation-summary-v1`), output bound, input/output/total tokens, measured latency, and retry count. It never records credentials or full prompt content.
+
+To discover models after configuring a Region and credentials, use the AWS-recommended control-plane calls, then deliberately export exactly one selected ID before any smoke request:
+
+```bash
+aws bedrock list-inference-profiles --region "$BEDROCK_REGION"
+aws bedrock list-foundation-models --region "$BEDROCK_REGION" --by-output-modality TEXT
+export PAYMENTOPS_ADAPTER_MODE=bedrock
+export BEDROCK_REGION=your-selected-region
+export BEDROCK_MODEL_ID=an-id-returned-by-the-discovery-command
+```
+
+Run no more than three synthetic smoke requests after verifying the model's Converse support and spend approval. Token counts measure pieces of text processed or generated, while a context limit is the model-specific ceiling on the combined prompt/history and output. A fixed temperature reduces but does not guarantee identical outputs; provider/model revisions and decoding can still vary. Mocked tests verify boundary behavior, not a real model's factual accuracy, refusal behavior, format reliability, latency, or cost.

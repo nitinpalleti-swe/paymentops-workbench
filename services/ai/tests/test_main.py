@@ -1,8 +1,10 @@
+import json
 import time
 
 from fastapi.testclient import TestClient
 
-from app.adapter import DeterministicMockAdapter
+from app.adapter import BedrockConverseAdapter, DeterministicMockAdapter
+from app.contracts import AnalysisRequest, validate_adapter_output
 from app.main import create_app
 
 
@@ -59,3 +61,40 @@ def test_adapter_timeout_becomes_structured_provider_error() -> None:
     assert response.status_code == 200
     assert response.json()["state"] == "provider_error"
     assert response.json()["error"]["code"] == "provider_timeout"
+
+
+class TransientError(Exception):
+    response = {"Error": {"Code": "ThrottlingException"}}
+
+
+class RetryingBedrockClient:
+    def __init__(self) -> None:
+        self.calls = 0
+        self.request = None
+
+    def converse(self, **kwargs):
+        self.calls += 1
+        self.request = kwargs
+        if self.calls == 1:
+            raise TransientError()
+        return {
+            "output": {"message": {"content": [{"text": json.dumps({
+                "case_id": "CASE-003", "state": "success", "issue_category": "DUPLICATE_EVENT",
+                "facts": VALID_REQUEST["facts"], "missing_info": [], "next_step": "Review cited facts.",
+                "review_status": "required",
+            })}]}},
+            "usage": {"inputTokens": 41, "outputTokens": 29, "totalTokens": 70},
+        }
+
+
+def test_bedrock_adapter_uses_converse_once_retry_and_records_usage() -> None:
+    client = RetryingBedrockClient()
+    adapter = BedrockConverseAdapter("discovered-profile", "us-west-2", max_output_tokens=128, client=client)
+    raw = adapter.analyze(AnalysisRequest.model_validate(VALID_REQUEST))
+    response = validate_adapter_output(raw, AnalysisRequest.model_validate(VALID_REQUEST))
+    assert client.calls == 2
+    assert client.request["modelId"] == "discovered-profile"
+    assert client.request["inferenceConfig"] == {"maxTokens": 128, "temperature": 0}
+    assert response.model_run.model_id == "discovered-profile"
+    assert response.model_run.retry_count == 1
+    assert response.model_run.total_tokens == 70

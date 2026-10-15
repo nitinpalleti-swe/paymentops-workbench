@@ -44,6 +44,19 @@ class BoundaryError(BaseModel):
     retryable: bool
 
 
+class ModelRun(BaseModel):
+    provider: str
+    model_id: str = Field(min_length=1)
+    region: str = Field(min_length=1)
+    prompt_version: str = Field(min_length=1)
+    max_output_tokens: int = Field(gt=0)
+    input_tokens: int = Field(ge=0)
+    output_tokens: int = Field(ge=0)
+    total_tokens: int = Field(ge=0)
+    latency_ms: int = Field(ge=0)
+    retry_count: int = Field(ge=0, le=1)
+
+
 class AnalysisResponse(BaseModel):
     case_id: str = Field(min_length=1)
     state: Literal["success", "insufficient_evidence", "provider_error"]
@@ -54,6 +67,7 @@ class AnalysisResponse(BaseModel):
     review_status: Literal["required", "not_required"]
     source: str = Field(min_length=1)
     error: Optional[BoundaryError] = None
+    model_run: Optional[ModelRun] = None
 
 
 def validate_adapter_output(raw: object, request: AnalysisRequest) -> AnalysisResponse:

@@ -1,10 +1,27 @@
 # Project Status
 
-Last updated: 2026-10-13 (America/Chicago)
+Last updated: 2026-10-14 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-14)
+
+- Reused the clean repository and used one agent. Read the current AWS documentation for model/inference-profile discovery and the Bedrock Runtime `Converse` API before implementation.
+- Added optional `BedrockConverseAdapter` behind `PAYMENTOPS_ADAPTER_MODE=bedrock`; mock mode remains the default and no AWS call occurs unless both a selected Region and a discovered model/profile ID are supplied through environment configuration.
+- Used Boto3's standard credential chain only. Added one system instruction and one JSON synthetic-facts message, `temperature: 0`, a bounded `maxTokens` output (default 256, max 1024), SDK retries disabled, an 8-second SDK timeout, outer 9-second service deadline, and at most one explicit retry for named transient errors.
+- Added safe `model_run` response metadata for real calls: provider, model/profile ID, Region, prompt version, output bound, input/output/total tokens, measured latency, and retry count. Credentials and prompt bodies are never logged or persisted.
+- Added offline fake-client coverage for Converse payload shape, token accounting, and exactly one transient retry. Existing malformed-output, unknown-source, and simulated-timeout tests remain in place.
+- Installed Boto3 `1.42.97`, the newest package-index release compatible with the intentionally preserved Python `3.9.6` environment. Verified its Botocore service model includes `Converse`.
+- Documented AWS discovery/configuration, operational bounds, tokens/context/variability, and why mock tests do not establish model quality in `README.md` and `docs/CONTRACTS.md`.
+
+## Today’s actual verification evidence (2026-10-14)
+
+- `make test` — exit 0: Vite production build (29 modules), Spring 7 tests, and FastAPI 6 tests passed offline.
+- Boto3 `1.42.97` installed into `.venv`; local service-model check confirmed `Converse` is available. No AWS SDK client was constructed with credentials during offline tests.
+- Standard SDK configuration check returned `UNCONFIGURED` for the default Region. AWS CLI is not installed. Consequently model/profile discovery and live Bedrock smoke requests are unverified, and zero live requests were made.
+- Repair 1: current Boto3 `1.43.x` requires Python 3.10+, so installation under the preserved Python 3.9.6 environment failed. Pinned `1.42.97` after confirming it supports Converse. No further repair loop was needed.
 
 ## Done today (2026-10-13)
 
@@ -85,6 +102,7 @@ Repairs made during verification:
 - The v1 seed loader is explicitly scoped to this release. A later fixture version and changes to policy semantics need a deliberate loader/rule update; never edit an applied version.
 - Maven is currently running on JDK `25.0.2` while the project compiles for Java 21. This is supported by Spring Boot 3.5.16, but setting `JAVA_HOME` to a Java 21 JDK would align build and target runtimes.
 - The existing `.venv` remains on Python `3.9.6` to preserve the tested checkpoint. Python `3.12.15` is installed but migration and dependency upgrades have not been started.
+- Bedrock live verification is blocked by missing selected Region, model/inference-profile ID, and explicit spend approval for up to three synthetic smoke calls. The adapter and offline test path are ready; no credentials, model IDs, or results are stored in Git.
 
 ## Exact commands
 
@@ -106,4 +124,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Human-review `fixtures/v1/expected-facts.json` and the six policies against the event histories. Record corrections as a new version. Then agree the next session's Eval Gate contract and separate future held-out data plan. Python service migration to 3.12 remains deferred. No cloud account/budget choice was added or changed; Bedrock still requires an explicit decision before use. Stop here for today's scope.
+Configure an AWS Region and standard credential-chain profile outside this repository; discover a compatible Bedrock Converse model/inference-profile ID in that Region; confirm a budget for at most three synthetic calls. Then run the documented smoke procedure and save sanitized results/usage. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
