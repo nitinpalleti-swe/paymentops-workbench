@@ -84,6 +84,12 @@ Model pricing cannot be an approved estimate until a Region and model/inference 
 4. Explicit approval to create EC2, EBS, public IPv4, IAM role, security group, backup plan, log group, and DNS record.
 5. Later only: selected Bedrock model/inference profile, model access, and a separate approved model budget. Keep public Compose in mock mode until authentication/authorization exists.
 
+## Prepared billing-alert change
+
+`infra/aws/billing-alert.json` is a parameterized CloudFormation template, not a deployed resource. Before applying it, an account owner or Billing-console principal must enable **Billing preferences → Alert preferences → Receive CloudWatch Billing Alerts**; AWS may take about 15 minutes to publish the metric. In consolidated billing, this must be enabled by the management/payer account. When explicitly approved, apply the template with an authenticated AWS CLI in `us-east-1`, because `AWS/Billing` estimated-charge metrics are emitted there. It creates an SNS email subscription and an `EstimatedCharges` alarm at the approved threshold (the checked-in default is $40). The recipient must confirm the SNS email before notifications work.
+
+The alarm is a delayed estimate and **not a hard spending cap**: it neither blocks provisioning nor stops an EC2 instance, so it must not substitute for a reviewed budget, limited access, or periodic billing checks.
+
 ## Availability trade-off
 
 This is one availability zone, one EC2 host, one database volume, and one Caddy instance. Host, AZ, or volume failure takes the application down until restore/replacement. It intentionally avoids a load balancer, managed database, multi-AZ replication, and autoscaling to keep the portfolio baseline small and inexpensive. Backups reduce data-loss risk; they do not provide high availability.

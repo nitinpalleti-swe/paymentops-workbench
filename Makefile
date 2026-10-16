@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config
 
 setup:
 	python3 -m venv .venv
@@ -59,3 +59,6 @@ deploy-build: deploy-config
 	DEPLOY_ENV_FILE=infra/deploy.env ./infra/scripts/build-images.sh
 	curl --fail --silent http://localhost:8080/actuator/health
 	@echo
+
+billing-alert-config:
+	python3 -m json.tool infra/aws/billing-alert.json >/dev/null

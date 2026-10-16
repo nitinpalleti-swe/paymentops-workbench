@@ -86,6 +86,8 @@ See `docs/STATUS.md` for the exact checkpoint and `docs/CONTRACTS.md` for the re
 
 Before provisioning, select an AWS Region, domain, account access, and monthly budget. The exact EC2/IAM/security-group/storage/backup plan, rollback limit, and itemized assumptions are in `infra/EC2_DEPLOYMENT_PLAN.md`. Copy `infra/deploy.env.example` to ignored `infra/deploy.env` only on the future host; never place AWS keys there.
 
+The reviewed package also includes a parameterized `infra/aws/billing-alert.json` CloudFormation template. It sends an email notification when estimated monthly charges cross the approved threshold; it is not a spending cap and requires an approved recipient plus an authenticated AWS CLI session in `us-east-1`. Run `make billing-alert-config` locally to validate its JSON without AWS access.
+
 ## Optional Bedrock smoke path
 
 Mock mode is the default and is the only mode used by `make test`. Bedrock mode has no hardcoded model ID or credentials: it uses Boto3's standard AWS credential chain and requires a selected `BEDROCK_REGION` plus a model or inference-profile ID discovered in that Region. It bounds output to 256 tokens by default, times out, retries at most one transient failure, and records safe usage metadata in the response. Do not set AWS keys in `.env`.

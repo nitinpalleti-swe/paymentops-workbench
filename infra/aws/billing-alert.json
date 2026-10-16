@@ -1,0 +1,65 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "PaymentOps synthetic-demo monthly estimated-charge notification. This is an alert, not a spending cap.",
+  "Parameters": {
+    "NotificationEmail": {
+      "Type": "String",
+      "Description": "Email address that must confirm the SNS subscription before it receives alerts."
+    },
+    "MonthlyThresholdUsd": {
+      "Type": "Number",
+      "Default": 40,
+      "MinValue": 1,
+      "Description": "Estimated monthly AWS charges in USD that trigger the notification; this does not block spending."
+    }
+  },
+  "Resources": {
+    "BillingAlertTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {
+        "DisplayName": "PaymentOpsBilling",
+        "Subscription": [
+          {
+            "Endpoint": { "Ref": "NotificationEmail" },
+            "Protocol": "email"
+          }
+        ],
+        "TopicName": "paymentops-billing-alert"
+      }
+    },
+    "EstimatedChargesAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          { "Ref": "BillingAlertTopic" }
+        ],
+        "AlarmDescription": "PaymentOps estimated AWS charges reached the configured monthly threshold. This alarm does not stop or cap AWS spending.",
+        "AlarmName": "paymentops-estimated-monthly-charges",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "Currency",
+            "Value": "USD"
+          }
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "EstimatedCharges",
+        "Namespace": "AWS/Billing",
+        "Period": 21600,
+        "Statistic": "Maximum",
+        "Threshold": { "Ref": "MonthlyThresholdUsd" },
+        "TreatMissingData": "missing"
+      }
+    }
+  },
+  "Outputs": {
+    "AlarmName": {
+      "Description": "CloudWatch alarm name.",
+      "Value": { "Ref": "EstimatedChargesAlarm" }
+    },
+    "TopicArn": {
+      "Description": "SNS topic ARN; the email subscription remains pending until confirmed.",
+      "Value": { "Ref": "BillingAlertTopic" }
+    }
+  }
+}

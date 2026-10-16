@@ -1,10 +1,25 @@
 # Project Status
 
-Last updated: 2026-10-15 (America/Chicago)
+Last updated: 2026-10-16 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-16)
+
+- Re-read the recorded EC2 plan and reused the clean deployment baseline. No applicable `AGENTS.md` exists; used one agent and made no AWS API call or cloud change.
+- Added a parameterized CloudFormation billing-alert template: one SNS email subscription plus one `AWS/Billing` `EstimatedCharges` CloudWatch alarm. It contains no email, account ID, or credential, is designed to be deployed in `us-east-1`, and the recipient must confirm the subscription after an account Billing principal enables CloudWatch billing alerts.
+- Added `make billing-alert-config` for local JSON validation and documented the exact future authenticated deployment command. The alarm is explicitly documented as an estimate/notification, not a hard spending cap.
+- Kept the public Compose baseline mock-only. Caddy remains the only public service; Spring, FastAPI, and PostgreSQL declare no host ports and use the private Docker network.
+
+## Today’s actual verification evidence (2026-10-16)
+
+- `make billing-alert-config` — exit 0; the checked-in CloudFormation JSON parsed locally.
+- Production Compose `config -q` — exit 0 with placeholder domain/database values; local static check confirmed mock-only adapter mode and no host ports for API, AI, or PostgreSQL.
+- `make test` — exit 0: Vite production build (29 modules), Spring 7 tests, and FastAPI 6 tests passed offline.
+- `git diff --check` — exit 0.
+- AWS CLI is not installed. No approved AWS account session, Region, domain/DNS control, monthly cap, billing-alert recipient, or authority to create resources is recorded. Accordingly no external URL, DNS, TLS certificate, health/case endpoint, private-port probe, billing alert, CloudWatch log, deployed image/commit, or Bedrock request was attempted. See `docs/ACCEPTANCE-2026-10-16.md`.
 
 ## Done today (2026-10-15)
 
@@ -120,6 +135,7 @@ Repairs made during verification:
 - The existing `.venv` remains on Python `3.9.6` to preserve the tested checkpoint. Python `3.12.15` is installed but migration and dependency upgrades have not been started.
 - Bedrock live verification is blocked by missing selected Region, model/inference-profile ID, and explicit spend approval for up to three synthetic smoke calls. The adapter and offline test path are ready; no credentials, model IDs, or results are stored in Git.
 - Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
+- AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
 
 ## Exact commands
 
@@ -141,4 +157,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Obtain an approved Region, domain/DNS, AWS account access, and $40-or-higher monthly cap before provisioning the documented single-host plan. Configure a billing alert, create only the documented resources, deploy mock-only public mode, and test backup restore before considering Bedrock. Separately, configure an AWS Region and standard credential-chain profile to discover a compatible Bedrock Converse model/inference-profile ID and confirm a budget for at most three synthetic calls. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Provide the approved deployment Region, domain/DNS, monthly cap, billing-alert email, authenticated AWS session, and permission to create only the documented EC2/EBS/public IPv4/IAM/security-group/backup/logging/SNS/CloudWatch resources. Then deploy the mock-only baseline, confirm the email subscription, test the exact HTTPS URL, health/case path and closed private ports, record the deployed commit/image, and test backup restore before considering Bedrock. Separately, configure an AWS Region and standard credential-chain profile to discover a compatible Bedrock Converse model/inference-profile ID and confirm a budget for at most three synthetic calls. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
