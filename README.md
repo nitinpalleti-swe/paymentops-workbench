@@ -80,6 +80,12 @@ The boundary is intentional: a future model provider can change behind FastAPI w
 
 See `docs/STATUS.md` for the exact checkpoint and `docs/CONTRACTS.md` for the request/response contract.
 
+## Prepared EC2 deployment baseline
+
+`infra/compose.production.yaml` is a separate, unprovisioned single-host deployment stack. Caddy serves the built React UI and is the only container with host ports (80/443); it proxies `/api/*` internally to Spring. PostgreSQL and FastAPI have no host ports, remain on an internal Docker network, and public mode forces the deterministic mock adapter.
+
+Before provisioning, select an AWS Region, domain, account access, and monthly budget. The exact EC2/IAM/security-group/storage/backup plan, rollback limit, and itemized assumptions are in `infra/EC2_DEPLOYMENT_PLAN.md`. Copy `infra/deploy.env.example` to ignored `infra/deploy.env` only on the future host; never place AWS keys there.
+
 ## Optional Bedrock smoke path
 
 Mock mode is the default and is the only mode used by `make test`. Bedrock mode has no hardcoded model ID or credentials: it uses Boto3's standard AWS credential chain and requires a selected `BEDROCK_REGION` plus a model or inference-profile ID discovered in that Region. It bounds output to 256 tokens by default, times out, retries at most one transient failure, and records safe usage metadata in the response. Do not set AWS keys in `.env`.

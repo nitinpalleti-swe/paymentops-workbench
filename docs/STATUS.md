@@ -1,10 +1,26 @@
 # Project Status
 
-Last updated: 2026-10-14 (America/Chicago)
+Last updated: 2026-10-15 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-15)
+
+- Reused the clean repository and its local Compose setup. No applicable `AGENTS.md` file exists; used one agent and did not provision cloud resources.
+- Added a separate production Compose configuration for one EC2 host: Caddy is the only public 80/443 container, while Spring, FastAPI, and PostgreSQL have no host ports and run on a private Docker network.
+- Added version-tagged Docker builds for web/Caddy, Spring, and FastAPI; public Compose hard-codes mock adapter mode so public requests cannot create paid Bedrock traffic.
+- Added deployment, HTTPS smoke, PostgreSQL logical backup, and application-only rollback scripts. Rollback intentionally cannot reverse database migrations; recovery requires a human-reviewed dump/snapshot restore.
+- Added an exact EC2/IAM/security-group/persistence/backup plan with an estimated `~$32.61/month` single-host `us-east-1` baseline, excluding transfer/domain/support and model spend. Model selection and Bedrock access remain absent.
+- Used official AWS pricing sources for gp3 storage, public IPv4, CloudWatch logs, EBS snapshot storage, and illustrative Nova Lite token pricing. The chosen Region is a planning assumption only.
+
+## Today’s actual verification evidence (2026-10-15)
+
+- Production Compose passed `config -q` using placeholder local values.
+- Built `paymentops/web:local-20261015`, `paymentops/api:local-20261015`, and `paymentops/ai:local-20261015` successfully on the local ARM64 Docker runtime.
+- Caddy accepted the HTTPS/reverse-proxy configuration with a placeholder domain. No domain/DNS or live public endpoint was tested.
+- AWS resources, IAM changes, backups, logs, model calls, and paid requests: zero. See `docs/ACCEPTANCE-2026-10-15.md`.
 
 ## Done today (2026-10-14)
 
@@ -103,6 +119,7 @@ Repairs made during verification:
 - Maven is currently running on JDK `25.0.2` while the project compiles for Java 21. This is supported by Spring Boot 3.5.16, but setting `JAVA_HOME` to a Java 21 JDK would align build and target runtimes.
 - The existing `.venv` remains on Python `3.9.6` to preserve the tested checkpoint. Python `3.12.15` is installed but migration and dependency upgrades have not been started.
 - Bedrock live verification is blocked by missing selected Region, model/inference-profile ID, and explicit spend approval for up to three synthetic smoke calls. The adapter and offline test path are ready; no credentials, model IDs, or results are stored in Git.
+- Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
 
 ## Exact commands
 
@@ -124,4 +141,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Configure an AWS Region and standard credential-chain profile outside this repository; discover a compatible Bedrock Converse model/inference-profile ID in that Region; confirm a budget for at most three synthetic calls. Then run the documented smoke procedure and save sanitized results/usage. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Obtain an approved Region, domain/DNS, AWS account access, and $40-or-higher monthly cap before provisioning the documented single-host plan. Configure a billing alert, create only the documented resources, deploy mock-only public mode, and test backup restore before considering Bedrock. Separately, configure an AWS Region and standard credential-chain profile to discover a compatible Bedrock Converse model/inference-profile ID and confirm a budget for at most three synthetic calls. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.

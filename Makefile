@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build
 
 setup:
 	python3 -m venv .venv
@@ -50,5 +50,12 @@ smoke:
 health:
 	curl --fail --silent http://localhost:8000/health
 	@echo
+
+deploy-config:
+	@test -f infra/deploy.env || (echo "Copy infra/deploy.env.example to infra/deploy.env first." >&2; exit 2)
+	docker compose --env-file infra/deploy.env -f infra/compose.production.yaml config -q
+
+deploy-build: deploy-config
+	DEPLOY_ENV_FILE=infra/deploy.env ./infra/scripts/build-images.sh
 	curl --fail --silent http://localhost:8080/actuator/health
 	@echo

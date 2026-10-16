@@ -1,0 +1,84 @@
+services:
+  caddy:
+    image: ${IMAGE_PREFIX:-paymentops}/web:${IMAGE_TAG:?set IMAGE_TAG to an immutable release tag}
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.web
+    environment:
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN:?set the public HTTPS domain}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [edge, internal]
+
+  api:
+    image: ${IMAGE_PREFIX:-paymentops}/api:${IMAGE_TAG:?set IMAGE_TAG to an immutable release tag}
+    build:
+      context: ../services/api
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      AI_BASE_URL: http://ai:8000
+      AI_DEADLINE_MS: "750"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q 'UP'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks: [internal]
+
+  ai:
+    image: ${IMAGE_PREFIX:-paymentops}/ai:${IMAGE_TAG:?set IMAGE_TAG to an immutable release tag}
+    build:
+      context: ../services/ai
+    environment:
+      PAYMENTOPS_ADAPTER_MODE: mock
+      PAYMENTOPS_AI_DEADLINE_SECONDS: "0.25"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks: [internal]
+
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg17-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - paymentops_pgdata:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [internal]
+
+networks:
+  edge:
+  internal:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  paymentops_pgdata:

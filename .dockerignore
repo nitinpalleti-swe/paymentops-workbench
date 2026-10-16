@@ -1,0 +1,13 @@
+.git
+.idea
+.pytest_cache
+.venv
+private
+node_modules
+**/node_modules
+**/dist
+**/target
+**/__pycache__
+*.log
+infra/deploy.env
+infra/backups
