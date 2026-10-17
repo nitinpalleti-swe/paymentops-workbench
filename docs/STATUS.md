@@ -1,10 +1,25 @@
 # Project Status
 
-Last updated: 2026-10-16 (America/Chicago)
+Last updated: 2026-10-17 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-17)
+
+- Reused the clean repository and pgvector setup. No applicable `AGENTS.md` exists; used one agent and made no external, paid, or money-moving call.
+- Added migration `V002__policy_retrieval_sources.sql` with source-release, immutable policy-section provenance, and content-hash/model-version embedding cache tables. Each stored vector has a recorded and database-checked dimension.
+- Added six local Markdown policy sources for the existing logical policy IDs and a separate `POL-DELAY@2` revision to demonstrate versioned ingestion without overwriting `POL-DELAY@1` or changing current case rules.
+- Added `make policy-ingest` and `make policy-check`. The only enabled adapter is deterministic `offline-hash-v1`, configured by environment model/dimension values; unapproved providers fail closed. No S3 bucket is configured, so local fixtures remain the source-file store.
+- Confirmed official Bedrock documentation for Titan Text Embeddings V2's configurable 256/512/1024 dimensions through `InvokeModel`, but did not select a model, Region, credentials, or call budget.
+
+## Today’s actual verification evidence (2026-10-17)
+
+- `make policy-check` — exit 0 after migration: re-ingested six v1 plus one v2 source section without duplicates; confirmed every vector joins to nonempty source text/path, `POL-DELAY@2` is distinct, and a same-model dimension change fails clearly.
+- `make test` — exit 0: Vite production build (29 modules), Spring 7 tests, and FastAPI 6 tests passed offline.
+- Two focused repairs were required: tuple-only psql output for scalar cache checks, then a generalized checksum guard to support the policy release's `release_id` key. The final focused rerun passed.
+- No AWS CLI/session, S3 bucket, selected embedding model/Region, or approved embedding budget exists. The real provider path remains unverified; zero external calls were made. See `docs/ACCEPTANCE-2026-10-17.md`.
 
 ## Done today (2026-10-16)
 
@@ -136,6 +151,7 @@ Repairs made during verification:
 - Bedrock live verification is blocked by missing selected Region, model/inference-profile ID, and explicit spend approval for up to three synthetic smoke calls. The adapter and offline test path are ready; no credentials, model IDs, or results are stored in Git.
 - Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
+- Policy retrieval has source provenance and deterministic offline vectors, but no keyword/vector retrieval API, similarity index, UI evidence panel, S3 source storage, selected embedding provider, or retrieval-quality claim. Human review of source semantics remains required.
 
 ## Exact commands
 
@@ -157,4 +173,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Provide the approved deployment Region, domain/DNS, monthly cap, billing-alert email, authenticated AWS session, and permission to create only the documented EC2/EBS/public IPv4/IAM/security-group/backup/logging/SNS/CloudWatch resources. Then deploy the mock-only baseline, confirm the email subscription, test the exact HTTPS URL, health/case path and closed private ports, record the deployed commit/image, and test backup restore before considering Bedrock. Separately, configure an AWS Region and standard credential-chain profile to discover a compatible Bedrock Converse model/inference-profile ID and confirm a budget for at most three synthetic calls. Human-review `fixtures/v1/expected-facts.json` and the six policies remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: add keyword and vector retrieval behind one interface, applying server-side tenant/effective-policy filters before returning top-k source IDs/text/metadata. Prepare five development queries including one no-answer case, compare recall@k without a quality claim, and keep vectors labeled offline-only until an approved provider run exists. Do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.

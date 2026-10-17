@@ -1,0 +1,12 @@
+{
+  "releaseId": "policy-sources-v1",
+  "sourceStorage": "local-fixtures",
+  "documents": [
+    "POL-TIMELINE@1.md",
+    "POL-DELAY@1.md",
+    "POL-DUPLICATE@1.md",
+    "POL-REVERSAL@1.md",
+    "POL-MISSING@1.md",
+    "POL-REVIEW@1.md"
+  ]
+}

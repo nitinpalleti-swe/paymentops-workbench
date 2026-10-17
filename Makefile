@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check
 
 setup:
 	python3 -m venv .venv
@@ -26,6 +26,12 @@ db-migrate:
 
 db-seed: db-migrate
 	python3.12 scripts/database.py seed
+
+policy-ingest: db-migrate
+	python3.12 scripts/policy_ingest.py
+
+policy-check: policy-ingest
+	python3.12 scripts/check_policy_ingest.py
 
 cases-check:
 	python3.12 scripts/check_cases.py

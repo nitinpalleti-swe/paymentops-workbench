@@ -12,10 +12,11 @@ def quote(value):
     return "'" + str(value).replace("'", "''") + "'"
 
 
-def execute(sql):
+def execute(sql, tuples_only=False):
+    psql_options = '-X -v ON_ERROR_STOP=1' + (' -A -t' if tuples_only else '')
     result = subprocess.run(
         ['docker', 'compose', 'exec', '-T', 'postgres', 'sh', '-c',
-         'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'],
+         f'exec psql {psql_options} -U "$POSTGRES_USER" -d "$POSTGRES_DB"'],
         input=sql, text=True, cwd=ROOT, capture_output=True,
     )
     if result.returncode:
@@ -23,7 +24,7 @@ def execute(sql):
     return result.stdout
 
 
-def guarded(version, checksum, table, body):
+def guarded(version, checksum, table, body, key_column='version'):
     # Both repeat runs and concurrent runs are safe; editing an applied version fails.
     return fr"""
 BEGIN;
@@ -34,11 +35,11 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 DO $guard$
 BEGIN
-    IF EXISTS (SELECT 1 FROM {table} WHERE version={quote(version)} AND checksum<>{quote(checksum)}) THEN
+    IF EXISTS (SELECT 1 FROM {table} WHERE {key_column}={quote(version)} AND checksum<>{quote(checksum)}) THEN
         RAISE EXCEPTION 'Applied version checksum changed; create a new version';
     END IF;
 END $guard$;
-SELECT NOT EXISTS (SELECT 1 FROM {table} WHERE version={quote(version)}) AS apply_version \gset
+SELECT NOT EXISTS (SELECT 1 FROM {table} WHERE {key_column}={quote(version)}) AS apply_version \gset
 \if :apply_version
 {body}
 \endif

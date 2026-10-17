@@ -40,11 +40,14 @@ From the repository root, prepare the database:
 colima start
 make db-up
 make db-seed
+make policy-ingest
 ```
 
 Then use two terminals: `make dev-api` and `make dev-web`. Open <http://localhost:5173>. Each demo tenant has five cases. Select cases to inspect ordered events, flags and policy versions. Tenant selection is not authentication; this is a local synthetic demo.
 
-`make db-seed` applies unapplied migrations and loads `fixtures/v1/dataset.json`. Repeating it does not change existing fixture rows. Applied migration and fixture checksums are enforced; do not edit applied versions. New schema changes require a new `V002__*.sql` file. The fixture loader currently selects v1 explicitly; a future fixture release needs a deliberate loader update.
+`make db-seed` applies unapplied migrations and loads `fixtures/v1/dataset.json`. Repeating it does not change existing fixture rows. Applied migration and fixture checksums are enforced; do not edit applied versions. New schema changes require a new sequential `Vnnn__*.sql` file. The fixture loader currently selects v1 explicitly; a future fixture release needs a deliberate loader update.
+
+`make policy-ingest` then ingests the local Markdown policy sources into pgvector-backed provenance tables. The default adapter is `offline-hash-v1` with eight dimensions, selected through `POLICY_EMBEDDING_PROVIDER`, `POLICY_EMBEDDING_MODEL`, and `POLICY_EMBEDDING_DIMENSIONS` environment variables. It is deterministic test data only and does not provide semantic retrieval. For example: `POLICY_EMBEDDING_DIMENSIONS=8 make policy-ingest`. A change to dimensions for the same model version fails clearly; choose a new model version and a deliberate migration instead.
 
 Configuration: Compose reads the root `.env`; Spring and Vite consume exported environment variables, not that file automatically. With the checked-in defaults no `.env` is required. If you override `POSTGRES_PORT`, also export a matching `DATABASE_URL` before starting Spring. Export matching `POSTGRES_USER`/`POSTGRES_PASSWORD` for Spring when customizing Compose credentials. No secrets belong in frontend variables.
 
@@ -61,10 +64,17 @@ colima stop
 ```bash
 make test
 make cases-check  # PostgreSQL and Spring running; repeats migration/seed and checks all 10 examples
+make policy-check # PostgreSQL running; re-ingests local policy sources and checks vector provenance
 curl --fail http://localhost:8080/actuator/health
 ```
 
 `make test` builds React and runs Java/Python unit tests without a running database or FastAPI server. `make cases-check` is the live PostgreSQL integration acceptance check; it expects only the v1 fixture release in the local development database.
+
+## Offline policy retrieval preparation
+
+Policy source records are separate from the case fixture seed so an existing policy version is never overwritten. One Markdown `##` section becomes one chunk; each chunk stores an immutable content hash, local source path, policy/version/section ID, effective date, and tenant scope. A cache keyed by content hash and embedding-model version avoids recomputing identical text.
+
+pgvector permits an unbounded `vector` column for model versions with different dimensions, while this project records and verifies the dimension per cached vector. It does not create a similarity index yet because Day 8 will compare keyword and vector retrieval behind one interface. Until a provider and cost budget are selected, the only adapter is an offline deterministic fixture. Amazon Bedrock documents that Titan Text Embeddings V2 accepts 256, 512, or 1024 output dimensions through `InvokeModel`; no such model, Region, or access has been selected or called here. See [the official model documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-text-embeddings-v2.html).
 
 ## One case request, end to end
 

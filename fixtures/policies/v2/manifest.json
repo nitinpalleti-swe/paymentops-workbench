@@ -1,0 +1,7 @@
+{
+  "releaseId": "policy-sources-v2",
+  "sourceStorage": "local-fixtures",
+  "documents": [
+    "POL-DELAY@2.md"
+  ]
+}

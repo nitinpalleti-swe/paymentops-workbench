@@ -19,6 +19,14 @@ Full tenant IDs are `TENANT-ALPHA` and `TENANT-BETA`. Policies are global synthe
 
 Versioning: dataset release `synthetic-development-v1` is checksum-protected after loading. Event delivery IDs are distinct from provider event IDs: two deliveries can legitimately reference the same provider event. Seeding never deduplicates away that evidence. Seed writes and the release marker commit atomically under a database lock; repeat seeding is a no-op. An edited applied release fails instead of silently rewriting stored evidence. Seed does not repair out-of-band database edits; the acceptance check detects divergence.
 
+## Policy retrieval sources
+
+`policies/v1/` contains the same six logical synthetic policies as source-controlled Markdown with minimal metadata and one `## Rule` section each. `policies/v2/` adds a deliberate `POL-DELAY@2` revision so ingestion can prove that a changed document becomes a new policy version rather than overwriting `POL-DELAY@1`. The revision is not connected to existing case rules; it is retrieval-development data only.
+
+`make policy-ingest` stores source release, policy/version/section ID, effective date, tenant scope, local source path, content hash, chunk text, model version, dimensions, and an embedding cache entry. The default `offline-hash-v1` vectors are deterministic fixtures, not semantic or provider-generated embeddings. `make policy-check` re-ingests both releases, proves seven source sections with provenance, and confirms that a changed configured dimension fails instead of mixing incompatible vectors.
+
+There is no configured S3 bucket, AWS Region, selected embedding model, or approved embedding spend. Therefore local fixtures are the source-file store and no provider call occurs. A future provider adapter must use a deliberately selected model/version and its supported dimensions, preserve the content-hash cache boundary, and create a new model version instead of changing an existing vector configuration.
+
 Deterministic facts include amount, recorded status, timestamps, order and whether expected event types are present. Flags are deterministic inferences under invented policies, not universal payment truths. A future AI interpretation could explain likely causes, but must cite source IDs and distinguish uncertainty from facts. Relevant source IDs here are curated references, not retrieval quality scores.
 
 Human review is necessary because event names, settlement windows, reversal semantics and missing evidence depend on the payment rail and provider. These examples cover a tiny, hand-designed space and can encode the same mistaken assumptions as the code. Do not reuse these known examples as held-out tests or claim production accuracy from their passing results.

@@ -13,5 +13,6 @@ set +a
 "${COMPOSE[@]}" up -d postgres
 COMPOSE_FILE="$ROOT/infra/compose.production.yaml" COMPOSE_PROJECT_NAME=paymentops python3 "$ROOT/scripts/database.py" migrate
 COMPOSE_FILE="$ROOT/infra/compose.production.yaml" COMPOSE_PROJECT_NAME=paymentops python3 "$ROOT/scripts/database.py" seed
+COMPOSE_FILE="$ROOT/infra/compose.production.yaml" COMPOSE_PROJECT_NAME=paymentops python3 "$ROOT/scripts/policy_ingest.py"
 "${COMPOSE[@]}" up -d --remove-orphans
 "$ROOT/infra/scripts/smoke.sh"
