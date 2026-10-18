@@ -11,6 +11,9 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [analysis, setAnalysis] = useState(null)
   const [analysisLoading, setAnalysisLoading] = useState(false)
+  const [policyQuery, setPolicyQuery] = useState('arrival payment order')
+  const [retrieval, setRetrieval] = useState(null)
+  const [retrievalLoading, setRetrievalLoading] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -18,6 +21,7 @@ export default function App() {
     setSelected('')
     setDetail(null)
     setAnalysis(null)
+    setRetrieval(null)
     setError('')
     setLoading(true)
     fetch(`${API}/api/cases?tenantId=${encodeURIComponent(tenant)}`, { signal: controller.signal })
@@ -33,6 +37,7 @@ export default function App() {
     const controller = new AbortController()
     setDetail(null)
     setAnalysis(null)
+    setRetrieval(null)
     setError('')
     fetch(`${API}/api/cases/${encodeURIComponent(selected)}?tenantId=${encodeURIComponent(tenant)}`,
       { signal: controller.signal })
@@ -60,6 +65,21 @@ export default function App() {
       setAnalysis({ state: 'provider_error', error: { code: 'browser_request_failed', message: requestError.message, retryable: true }, missing_info: [], facts: [], next_step: 'Keep the case in human review.', review_status: 'required', source: 'browser-boundary' })
     } finally {
       setAnalysisLoading(false)
+    }
+  }
+
+  async function searchPolicies(strategy) {
+    if (!detail || !policyQuery.trim()) return
+    setRetrievalLoading(true)
+    try {
+      const params = new URLSearchParams({ tenantId: tenant, asOf: detail.paymentCase.observedAt.slice(0, 10), query: policyQuery, strategy, limit: '3' })
+      const response = await fetch(`${API}/api/policies/search?${params}`)
+      if (!response.ok) throw new Error(`Policy search returned HTTP ${response.status}`)
+      setRetrieval(await response.json())
+    } catch (requestError) {
+      setRetrieval({ error: requestError.message, results: [] })
+    } finally {
+      setRetrievalLoading(false)
     }
   }
 
@@ -108,6 +128,26 @@ export default function App() {
         <summary>{p.policyId}@{p.version}: {p.title} — effective {p.effectiveDate}</summary>
         <p>{p.body}</p>
       </details>)}
+      <section className="retrieval" aria-live="polite" aria-labelledby="retrieval-title">
+        <h3 id="retrieval-title">Policy evidence search</h3>
+        <p>Server filters tenant scope and policy effective date before ranking. Vector results use offline fixture vectors, not a live model.</p>
+        <label htmlFor="policy-query">Development query</label>
+        <input id="policy-query" value={policyQuery} maxLength="200" onChange={e => setPolicyQuery(e.target.value)} />
+        <div className="button-row">
+          <button onClick={() => searchPolicies('keyword')} disabled={retrievalLoading}>{retrievalLoading ? 'Searching…' : 'Keyword search'}</button>
+          <button onClick={() => searchPolicies('vector')} disabled={retrievalLoading}>{retrievalLoading ? 'Searching…' : 'Offline vector search'}</button>
+        </div>
+        {retrieval?.error && <p className="error">{retrieval.error}</p>}
+        {retrieval && !retrieval.error && <div className="result">
+          <strong>{retrieval.strategy}</strong>{retrieval.offlineOnly && <span> · offline-only</span>}
+          <small> · {retrieval.embeddingModel} ({retrieval.embeddingDimensions} dimensions)</small>
+          {retrieval.results.length === 0 && <p>No eligible policy evidence for this query.</p>}
+          {retrieval.results.map(item => <details key={item.sourceId}>
+            <summary>{item.sourceId} · score {item.score.toFixed(3)} · {item.tenantScope}</summary>
+            <p>{item.text}</p><small>{item.sourcePath} · effective {item.effectiveDate}</small>
+          </details>)}
+        </div>}
+      </section>
       <section className="analysis" aria-live="polite" aria-labelledby="analysis-title">
         <h3 id="analysis-title">Offline adapter review</h3>
         <p>The adapter receives only Spring-selected, source-cited synthetic facts. It cannot move money.</p>

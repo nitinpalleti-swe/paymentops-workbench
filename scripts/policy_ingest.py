@@ -9,7 +9,7 @@ import sys
 from database import execute, guarded, quote
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY_ROOTS = (ROOT / "fixtures/policies/v1", ROOT / "fixtures/policies/v2")
+POLICY_ROOTS = (ROOT / "fixtures/policies/v1", ROOT / "fixtures/policies/v2", ROOT / "fixtures/policies/v3")
 REQUIRED_FIELDS = {"policyId", "version", "effectiveDate", "tenantScope", "title"}
 
 

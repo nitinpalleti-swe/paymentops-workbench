@@ -1,0 +1,12 @@
+{
+  "version": "retrieval-development-v1",
+  "synthetic": true,
+  "purpose": "Labeled development queries; not held-out evaluation data",
+  "queries": [
+    {"id": "RQ-001", "tenantId": "TENANT-ALPHA", "asOf": "2026-10-04", "query": "arrival payment order", "relevantSourceIds": ["POL-TIMELINE@1#rule"]},
+    {"id": "RQ-002", "tenantId": "TENANT-ALPHA", "asOf": "2026-10-04", "query": "duplicate notifications", "relevantSourceIds": ["POL-DUPLICATE@1#rule"]},
+    {"id": "RQ-003", "tenantId": "TENANT-ALPHA", "asOf": "2026-10-04", "query": "synthetic alpha reviewers", "relevantSourceIds": ["POL-REVIEW@2#rule"]},
+    {"id": "RQ-004", "tenantId": "TENANT-BETA", "asOf": "2026-10-04", "query": "humans review scenarios", "relevantSourceIds": ["POL-REVIEW@1#rule"]},
+    {"id": "RQ-005", "tenantId": "TENANT-ALPHA", "asOf": "2026-10-04", "query": "astronomy nebula telescope", "relevantSourceIds": []}
+  ]
+}

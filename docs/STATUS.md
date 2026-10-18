@@ -1,10 +1,25 @@
 # Project Status
 
-Last updated: 2026-10-17 (America/Chicago)
+Last updated: 2026-10-18 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-18)
+
+- Reused the clean repository and the offline `offline-hash-v1` embedding fixture. No applicable `AGENTS.md` exists; used one agent and made no external, paid, or money-moving call.
+- Added one Spring policy-search contract with `keyword` and `vector` strategies returning the same source ID/text/metadata response shape. Server-side eligibility filters tenant scope, effective date, and superseded versions before ranking.
+- Added five labeled synthetic development queries, including one no-answer case; added a tenant-scoped `POL-REVIEW@2` source so cross-tenant exclusion is observable. A conservative lexical-evidence gate returns no results when neither strategy has a credible local lexical candidate.
+- Added a compact case-screen evidence panel that calls the selected strategy and labels vector results `offline-only`. It shows source ID, score, scope, effective date, source path, and readable section text.
+- Added `make retrieval-check`, an actual local report of both strategy results and recall@3. The offline vector fixture missed the duplicate query, so it is explicitly not presented as semantic/provider retrieval quality.
+
+## Today’s actual verification evidence (2026-10-18)
+
+- `make policy-check` — exit 0: eight versioned source sections re-ingested idempotently; provenance and dimension mismatch checks passed.
+- `make test` — exit 0: Vite production build (29 modules), Spring 8 tests, and FastAPI 6 tests passed offline.
+- `make retrieval-check` — exit 0: all four answerable development labels were found by keyword search; the no-answer query returned `[]` in both modes; tenant and effective-version filters excluded Alpha-only `POL-REVIEW@2` for Beta and superseded `POL-DELAY@1` after the v2 effective date. The actual offline-vector result for the duplicate query had recall@3 `0/1`.
+- Focused repair 1 corrected an over-strict development query word that did not appear in the source text. Focused repair 2 corrected SQL whitespace producing `WHEREs`. The browser check then found port 5173 already occupied; the new dev server used 5174 and was blocked by the intentional 5173-only CORS policy. Per the two-repair limit, no CORS/process repair was attempted. See `docs/ACCEPTANCE-2026-10-18.md`.
 
 ## Done today (2026-10-17)
 
@@ -152,6 +167,7 @@ Repairs made during verification:
 - Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
 - Policy retrieval has source provenance and deterministic offline vectors, but no keyword/vector retrieval API, similarity index, UI evidence panel, S3 source storage, selected embedding provider, or retrieval-quality claim. Human review of source semantics remains required.
+- The retrieval API and UI evidence panel now exist, but browser rendering is not yet verified because the expected local port 5173 was occupied. Offline hash vectors are not semantic embeddings; they are development fixtures only.
 
 ## Exact commands
 
@@ -173,4 +189,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: add keyword and vector retrieval behind one interface, applying server-side tenant/effective-policy filters before returning top-k source IDs/text/metadata. Prepare five development queries including one no-answer case, compare recall@k without a quality claim, and keep vectors labeled offline-only until an approved provider run exists. Do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: identify or stop the process occupying port 5173, start the web app on its expected port, and manually verify the Policy evidence search panel for one keyword result, one offline-vector result, and one no-answer response. Do not widen CORS merely to accommodate an accidental dev port. After that narrow checkpoint, proceed only to the next planned grounded-investigation slice. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.

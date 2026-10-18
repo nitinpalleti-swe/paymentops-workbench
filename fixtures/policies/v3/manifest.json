@@ -1,0 +1,5 @@
+{
+  "releaseId": "policy-sources-v3",
+  "sourceStorage": "local-fixtures",
+  "documents": ["POL-REVIEW@2.md"]
+}
