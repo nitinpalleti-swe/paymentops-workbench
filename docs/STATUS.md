@@ -8,6 +8,7 @@ Payment Investigation Workbench is a portfolio-grade, local-first system for inv
 
 ## Done today (2026-10-18)
 
+- Added [BUSINESS_AND_TECHNICAL_FLOW.md](BUSINESS_AND_TECHNICAL_FLOW.md), a reviewable map of the synthetic business flow, service boundaries, current local baseline, pending work, and optional AWS/GitHub decisions. It does not mark the browser verification or any AWS deployment as complete.
 - Reused the clean repository and the offline `offline-hash-v1` embedding fixture. No applicable `AGENTS.md` exists; used one agent and made no external, paid, or money-moving call.
 - Added one Spring policy-search contract with `keyword` and `vector` strategies returning the same source ID/text/metadata response shape. Server-side eligibility filters tenant scope, effective date, and superseded versions before ranking.
 - Added five labeled synthetic development queries, including one no-answer case; added a tenant-scoped `POL-REVIEW@2` source so cross-tenant exclusion is observable. A conservative lexical-evidence gate returns no results when neither strategy has a credible local lexical candidate.
