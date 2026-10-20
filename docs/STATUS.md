@@ -1,10 +1,23 @@
 # Project Status
 
-Last updated: 2026-10-18 (America/Chicago)
+Last updated: 2026-10-19 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-19)
+
+- Completed the deliberately paused browser checkpoint with no code change and no external call. The existing workbench Vite process was confirmed on the intended port 5173; Spring started locally and its health endpoint returned `{"status":"UP"}`.
+- Manually verified the React policy-evidence panel for a keyword result, offline-vector results, and an explicit no-answer result. The results remain synthetic and the vectors remain labeled offline-only; this is not live semantic retrieval validation.
+- Preserved the next grounded-investigation slice for its own scope: it must add retrieved policy excerpts to the review context while retaining deterministic facts, citations, and insufficient-evidence behavior. See `docs/ACCEPTANCE-2026-10-19.md`.
+
+## Today’s actual verification evidence (2026-10-19)
+
+- `lsof -nP -iTCP:5173 -sTCP:LISTEN` — confirmed the prior listener was this repository's Vite process rather than an unrelated application.
+- `make dev-api`, then `curl --fail --silent http://127.0.0.1:8080/actuator/health` — Spring returned `{"status":"UP"}`.
+- Browser at `http://localhost:5173` — CASE-001 loaded with its ordered timeline; keyword query `arrival payment order` returned `POL-TIMELINE@1#rule`; offline-vector search returned three visibly offline-only sources; query `unmatched-never-recorded-term` returned “No eligible policy evidence for this query.”
+- No repair was needed today. The incomplete browser checkpoint from 2026-10-18 is now closed. No AWS, Bedrock, provider, money-moving, or credential action occurred.
 
 ## Done today (2026-10-18)
 
