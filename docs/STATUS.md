@@ -1,10 +1,24 @@
 # Project Status
 
-Last updated: 2026-10-19 (America/Chicago)
+Last updated: 2026-10-21 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-21)
+
+- Completed the preserved grounded-investigation slice. Spring now turns case-linked, tenant/date/version-eligible policy sections into source-cited review facts; flags retain deterministic event citations and add the retrieved section citation when eligible.
+- Added explicit no-policy-evidence behavior: Spring returns `insufficient_evidence` without calling FastAPI when events exist but no eligible policy section does. It also handles the no-event/no-policy path before request construction.
+- Corrected the inherited assertion to match the intended contract: a no-policy-evidence case still retains its event-cited rule flag, so it has three deterministic facts rather than two.
+- Verified the real local CASE-003 path through React → Spring → FastAPI deterministic mock. The screen displayed event facts, `POL-DUPLICATE@1#rule`, `POL-REVIEW@2#rule`, and human-review-required status. See `docs/ACCEPTANCE-2026-10-21.md`.
+
+## Today’s actual verification evidence (2026-10-21)
+
+- `cd services/api && mvn test` — exit 0: 9 Spring tests passed.
+- `make test` — exit 0: Vite production build (29 modules), Spring 9 tests, FastAPI 6 tests passed offline.
+- `make policy-check` — exit 0: eight source sections re-ingested idempotently with provenance, version, scope, and dimension safeguards.
+- Local-only `POST /api/cases/CASE-003/analysis?tenantId=TENANT-ALPHA` returned `success`, `DUPLICATE_EVENT`, `required`, and `deterministic-mock`; browser verification showed the same cited facts. No paid or external call occurred.
 
 ## Done today (2026-10-19)
 
@@ -180,8 +194,7 @@ Repairs made during verification:
 - Bedrock live verification is blocked by missing selected Region, model/inference-profile ID, and explicit spend approval for up to three synthetic smoke calls. The adapter and offline test path are ready; no credentials, model IDs, or results are stored in Git.
 - Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
-- Policy retrieval has source provenance and deterministic offline vectors, but no keyword/vector retrieval API, similarity index, UI evidence panel, S3 source storage, selected embedding provider, or retrieval-quality claim. Human review of source semantics remains required.
-- The retrieval API and UI evidence panel now exist, but browser rendering is not yet verified because the expected local port 5173 was occupied. Offline hash vectors are not semantic embeddings; they are development fixtures only.
+- Policy retrieval has source provenance, keyword/vector API paths, and a manually verified UI evidence panel. Offline hash vectors remain development fixtures, not semantic embeddings or a retrieval-quality claim. Human review of source semantics remains required.
 
 ## Exact commands
 
@@ -203,4 +216,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: identify or stop the process occupying port 5173, start the web app on its expected port, and manually verify the Policy evidence search panel for one keyword result, one offline-vector result, and one no-answer response. Do not widen CORS merely to accommodate an accidental dev port. After that narrow checkpoint, proceed only to the next planned grounded-investigation slice. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: choose the next daily scope. The recommended local follow-on is trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.

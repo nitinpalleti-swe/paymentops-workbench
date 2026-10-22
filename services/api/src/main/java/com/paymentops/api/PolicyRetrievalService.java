@@ -21,4 +21,8 @@ class PolicyRetrievalService {
         return new Response(strategy, true, model, dimensions, results);
     }
     boolean tenantExists(String tenantId) { return repository.tenantExists(tenantId); }
+
+    List<Evidence> linkedPolicyEvidence(String tenantId, LocalDate asOf, List<String> policyIds) {
+        return repository.linkedPolicyEvidence(tenantId, asOf, policyIds);
+    }
 }

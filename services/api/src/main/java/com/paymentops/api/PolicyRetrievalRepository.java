@@ -57,6 +57,19 @@ class PolicyRetrievalRepository {
             .query((r, n) -> evidence(r.getString("section_id"), r.getString("policy_id"), r.getInt("policy_version"), r.getDate("effective_date").toLocalDate(), r.getString("tenant_scope"), r.getString("source_path"), r.getString("chunk_text"), r.getDouble("score"))).list();
     }
 
+    List<Evidence> linkedPolicyEvidence(String tenantId, LocalDate asOf, List<String> policyIds) {
+        if (policyIds.isEmpty()) return List.of();
+        return jdbc.sql("""
+            SELECT s.*, 1.0 AS score
+            FROM policy_sections s
+            WHERE
+            """ + ELIGIBLE + """
+              AND s.policy_id IN (:policyIds)
+            ORDER BY s.policy_id, s.policy_version, s.section_id
+            """).param("tenant", tenantId).param("asOf", asOf).param("policyIds", policyIds)
+            .query((r, n) -> evidence(r.getString("section_id"), r.getString("policy_id"), r.getInt("policy_version"), r.getDate("effective_date").toLocalDate(), r.getString("tenant_scope"), r.getString("source_path"), r.getString("chunk_text"), r.getDouble("score"))).list();
+    }
+
     private static Evidence evidence(String sourceId, String policyId, int version, LocalDate effectiveDate, String scope, String sourcePath, String text, double score) {
         return new Evidence(sourceId, policyId, version, effectiveDate, scope, sourcePath, text, score);
     }
