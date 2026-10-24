@@ -1,5 +1,7 @@
 import asyncio
+import logging
 import os
+import uuid
 from typing import Any, Optional
 
 from fastapi import FastAPI
@@ -34,6 +36,15 @@ def create_app(adapter: Optional[ModelAdapter] = None, deadline_seconds: Optiona
     model_adapter = adapter or adapter_from_environment()
     default_deadline = "9" if isinstance(model_adapter, BedrockConverseAdapter) else "0.25"
     timeout = deadline_seconds if deadline_seconds is not None else float(os.getenv("PAYMENTOPS_AI_DEADLINE_SECONDS", default_deadline))
+    logger = logging.getLogger("paymentops.ai")
+
+    @app.middleware("http")
+    async def request_context(request, call_next):
+        request_id = str(uuid.uuid4())
+        response = await call_next(request)
+        response.headers["X-Request-Id"] = request_id
+        logger.info("request_completed request_id=%s path=%s status=%s", request_id, request.url.path, response.status_code)
+        return response
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -45,7 +56,10 @@ def create_app(adapter: Optional[ModelAdapter] = None, deadline_seconds: Optiona
             raw: Any = await asyncio.wait_for(asyncio.to_thread(model_adapter.analyze, request), timeout=timeout)
         except asyncio.TimeoutError:
             return provider_error(request, "provider_timeout", "Adapter exceeded the request deadline.", True)
-        except Exception:
+        except Exception as error:
+            status_code = getattr(error, "status_code", None)
+            if status_code == 429:
+                return provider_error(request, "provider_rate_limited", "Provider rate limit reached; no repeated request was made.", True)
             return provider_error(request, "provider_failure", "Adapter failed before returning a response.", True)
         try:
             return validate_adapter_output(raw, request)

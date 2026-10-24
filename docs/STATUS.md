@@ -1,10 +1,17 @@
 # Project Status
 
-Last updated: 2026-10-21 (America/Chicago)
+Last updated: 2026-10-23 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-23)
+
+- Added a local-only synthetic review workflow: versioned draft note, transactional approval, and one durable audit event. The server owns the fixed demo reviewer identity; it is explicitly not authentication and cannot authorize a financial action.
+- Verified stale draft rejection (HTTP 409), wrong-tenant rejection (HTTP 404), duplicate approval idempotency, and concurrent approval safety. Each approved synthetic draft produced exactly one database audit event.
+- Added a small React demo-note panel and FastAPI structured 429 handling with an `X-Request-Id` response header. Existing timeout and malformed-output tests remain passing.
+- The Day 13 shared total deadline across retrieval, database, and model calls remains pending; current model bounds are not represented as one cross-service budget. See `docs/ACCEPTANCE-2026-10-23.md`.
 
 ## Done today (2026-10-21)
 

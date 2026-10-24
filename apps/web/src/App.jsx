@@ -14,6 +14,9 @@ export default function App() {
   const [policyQuery, setPolicyQuery] = useState('arrival payment order')
   const [retrieval, setRetrieval] = useState(null)
   const [retrievalLoading, setRetrievalLoading] = useState(false)
+  const [draftNote, setDraftNote] = useState('')
+  const [draft, setDraft] = useState(null)
+  const [draftError, setDraftError] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -22,6 +25,8 @@ export default function App() {
     setDetail(null)
     setAnalysis(null)
     setRetrieval(null)
+    setDraft(null)
+    setDraftNote('')
     setError('')
     setLoading(true)
     fetch(`${API}/api/cases?tenantId=${encodeURIComponent(tenant)}`, { signal: controller.signal })
@@ -38,6 +43,8 @@ export default function App() {
     setDetail(null)
     setAnalysis(null)
     setRetrieval(null)
+    setDraft(null)
+    setDraftNote('')
     setError('')
     fetch(`${API}/api/cases/${encodeURIComponent(selected)}?tenantId=${encodeURIComponent(tenant)}`,
       { signal: controller.signal })
@@ -52,6 +59,19 @@ export default function App() {
     setDetail(null)
     setCases([])
     setTenant(value)
+  }
+
+  async function saveDraft() {
+    setDraftError('')
+    const response = await fetch(`${API}/api/cases/${encodeURIComponent(selected)}/draft?tenantId=${encodeURIComponent(tenant)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: draftNote, expectedVersion: draft?.version ?? 0 }) })
+    if (!response.ok) return setDraftError(`Draft returned HTTP ${response.status}`)
+    setDraft(await response.json())
+  }
+  async function approveDraft() {
+    setDraftError('')
+    const response = await fetch(`${API}/api/cases/${encodeURIComponent(selected)}/draft/approve?tenantId=${encodeURIComponent(tenant)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expectedVersion: draft?.version }) })
+    if (!response.ok) return setDraftError(`Approval returned HTTP ${response.status}`)
+    setDraft(await response.json())
   }
 
   async function requestAnalysis() {
@@ -162,6 +182,14 @@ export default function App() {
           {analysis.facts?.length > 0 && <ul>{analysis.facts.map(f => <li key={f.fact_id}>{f.fact_id}: {f.value} <small>({f.source_ids.join(', ')})</small></li>)}</ul>}
           <small>Response source: {analysis.source}</small>
         </div>}
+      </section>
+      <section className="analysis" aria-live="polite">
+        <h3>Demo review note</h3>
+        <p>Server-owned synthetic reviewer only — not authentication and never a financial action.</p>
+        <textarea value={draftNote} maxLength="2000" onChange={e => setDraftNote(e.target.value)} placeholder="Write a synthetic review note" />
+        <div className="button-row"><button onClick={saveDraft}>Save draft</button>{draft && <button onClick={approveDraft} disabled={draft.reviewStatus === 'APPROVED'}>Approve demo note</button>}</div>
+        {draftError && <p className="error">{draftError}</p>}
+        {draft && <p>{draft.reviewStatus} · version {draft.version} · reviewer {draft.reviewerId}</p>}
       </section>
     </section>}
   </main>

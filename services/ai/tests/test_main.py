@@ -63,6 +63,21 @@ def test_adapter_timeout_becomes_structured_provider_error() -> None:
     assert response.json()["error"]["code"] == "provider_timeout"
 
 
+class RateLimitedAdapter:
+    def analyze(self, request):
+        error = RuntimeError("rate limited")
+        error.status_code = 429
+        raise error
+
+
+def test_rate_limit_becomes_bounded_structured_error_with_request_id() -> None:
+    response = TestClient(create_app(adapter=RateLimitedAdapter())).post("/v1/analyze", json=VALID_REQUEST)
+    assert response.status_code == 200
+    assert response.json()["error"]["code"] == "provider_rate_limited"
+    assert response.json()["error"]["retryable"] is True
+    assert response.headers["X-Request-Id"]
+
+
 class TransientError(Exception):
     response = {"Error": {"Code": "ThrottlingException"}}
 
