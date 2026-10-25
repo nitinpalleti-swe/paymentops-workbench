@@ -1,10 +1,16 @@
 # Project Status
 
-Last updated: 2026-10-23 (America/Chicago)
+Last updated: 2026-10-24 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-24)
+
+- Completed the remaining Day 13 local failure boundary: Spring creates one request budget and request ID, applies remaining time to PostgreSQL retrieval with transaction-local `statement_timeout`, and constrains the FastAPI call to the remaining budget.
+- Added deterministic expired-budget coverage and structured deadline/database failure responses. Existing FastAPI malformed-output, timeout, and 429 handling remains covered; no retry framework or tool framework was introduced.
+- `make test` passed: React build, 10 Spring tests, and 7 FastAPI tests. See `docs/ACCEPTANCE-2026-10-24.md`.
 
 ## Done today (2026-10-23)
 

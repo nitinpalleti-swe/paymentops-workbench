@@ -11,18 +11,20 @@ class PolicyRetrievalService {
     private final PolicyRetrievalRepository repository;
     private final String model;
     private final int dimensions;
-    PolicyRetrievalService(PolicyRetrievalRepository repository, @Value("${policy.embedding.model:offline-hash-v1}") String model, @Value("${policy.embedding.dimensions:8}") int dimensions) {
-        this.repository = repository; this.model = model; this.dimensions = dimensions;
+    private final RequestBudget budget;
+    PolicyRetrievalService(PolicyRetrievalRepository repository, @Value("${policy.embedding.model:offline-hash-v1}") String model, @Value("${policy.embedding.dimensions:8}") int dimensions, RequestBudget budget) {
+        this.repository = repository; this.model = model; this.dimensions = dimensions; this.budget = budget;
     }
     Response search(String tenantId, LocalDate asOf, String query, Strategy strategy, int limit) {
+        repository.applyStatementTimeout(budget.remainingMillis());
         List<Evidence> results = !repository.hasKeywordEvidence(tenantId, asOf, query) ? List.of()
             : strategy == Strategy.keyword ? repository.keyword(tenantId, asOf, query, limit)
             : repository.vector(tenantId, asOf, OfflineQueryEmbedding.embed(model, dimensions, query), model, dimensions, limit);
         return new Response(strategy, true, model, dimensions, results);
     }
-    boolean tenantExists(String tenantId) { return repository.tenantExists(tenantId); }
+    boolean tenantExists(String tenantId) { repository.applyStatementTimeout(budget.remainingMillis()); return repository.tenantExists(tenantId); }
 
     List<Evidence> linkedPolicyEvidence(String tenantId, LocalDate asOf, List<String> policyIds) {
-        return repository.linkedPolicyEvidence(tenantId, asOf, policyIds);
+        repository.applyStatementTimeout(budget.remainingMillis()); return repository.linkedPolicyEvidence(tenantId, asOf, policyIds);
     }
 }

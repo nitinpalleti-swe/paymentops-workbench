@@ -10,6 +10,9 @@ import static com.paymentops.api.PolicyRetrievalModels.Evidence;
 class PolicyRetrievalRepository {
     private final JdbcClient jdbc;
     PolicyRetrievalRepository(JdbcClient jdbc) { this.jdbc = jdbc; }
+    void applyStatementTimeout(long milliseconds) {
+        jdbc.sql("SET LOCAL statement_timeout = " + Math.max(1, milliseconds)).update();
+    }
 
     private static final String ELIGIBLE = """
         s.effective_date <= :asOf

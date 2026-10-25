@@ -13,14 +13,17 @@ import static com.paymentops.api.AiReviewModels.*;
 
 @Service
 class AiReviewService {
-    private final RestClient aiClient;
+    private final RestClient.Builder builder; private final String aiBaseUrl; private final int deadlineMs; private final RequestBudget budget;
 
     AiReviewService(RestClient.Builder builder, @Value("${paymentops.ai-base-url}") String aiBaseUrl,
-                    @Value("${paymentops.ai-deadline-ms:750}") int deadlineMs) {
+                    @Value("${paymentops.ai-deadline-ms:750}") int deadlineMs, RequestBudget budget) {
+        this.builder = builder; this.aiBaseUrl = aiBaseUrl; this.deadlineMs = deadlineMs; this.budget = budget;
+    }
+    private RestClient aiClient() {
+        int remaining = (int) Math.min(deadlineMs, budget.remainingMillis());
         var requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofMillis(deadlineMs));
-        requestFactory.setReadTimeout(Duration.ofMillis(deadlineMs));
-        this.aiClient = builder.baseUrl(aiBaseUrl).requestFactory(requestFactory).build();
+        requestFactory.setConnectTimeout(Duration.ofMillis(remaining)); requestFactory.setReadTimeout(Duration.ofMillis(remaining));
+        return builder.baseUrl(aiBaseUrl).requestFactory(requestFactory).build();
     }
 
     ReviewResponse review(ReviewRequest request) {
@@ -29,7 +32,7 @@ class AiReviewService {
                     List.of("Eligible policy evidence"));
         }
         try {
-            var response = aiClient.post().uri("/v1/analyze").body(request).retrieve().body(ReviewResponse.class);
+            var response = aiClient().post().uri("/v1/analyze").body(request).retrieve().body(ReviewResponse.class);
             if (response == null) throw new RestClientException("AI service returned an empty response");
             return response;
         } catch (RestClientException ex) {
