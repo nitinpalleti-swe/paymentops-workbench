@@ -1,10 +1,16 @@
 # Project Status
 
-Last updated: 2026-10-24 (America/Chicago)
+Last updated: 2026-10-25 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-25)
+
+- Added Eval Gate v1 synthetic fixtures: 30 development, 20 frozen held-out, and 10 adversarial cases. Development and held-out scenario-family IDs are disjoint to prevent direct family leakage.
+- Added a reusable JSONL schema shape, manifest, deterministic generator, and `make evals-check` validator. Required evidence IDs, facts, answerability, prohibited behavior, rubric, and review-label fields are enforced.
+- `make evals-check` passed. Ambiguity and missing-evidence held-out labels remain marked for human review; no model performance claim exists. See `docs/ACCEPTANCE-2026-10-25.md`.
 
 ## Done today (2026-10-24)
 
