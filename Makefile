@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check eval-gate eval-gate-check
 
 setup:
 	python3 -m venv .venv
@@ -39,6 +39,12 @@ retrieval-check: policy-ingest
 evals-check:
 	python3.12 evals/generate_v1.py
 	python3.12 scripts/check_evals.py
+
+eval-gate:
+	python3.12 evals/eval_gate.py --dataset evals/development-v1.jsonl --config evals/configs/paymentops-mock-v1.json --output-dir evals/out/paymentops-mock
+
+eval-gate-check:
+	python3.12 scripts/check_eval_gate.py
 
 cases-check:
 	python3.12 scripts/check_cases.py

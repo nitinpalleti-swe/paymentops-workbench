@@ -1,10 +1,25 @@
 # Project Status
 
-Last updated: 2026-10-25 (America/Chicago)
+Last updated: 2026-10-26 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-26)
+
+- Added the reusable, standard-library Python Eval Gate CLI. It accepts a development dataset and a versioned endpoint/adapter/pricing config, then compares rules, basic-summary, and grounded workflows using one applicable rubric.
+- Each offline run emits per-case JSON plus `run.json` and a static HTML report. It records fact-match numerator/denominator, retrieval recall@k, abstention, token estimates, latency, errors, and an explicit estimated cost. Substantive claim support remains `unscored` for human review.
+- Added two local `fixture://` configs. The default PaymentOps fixture has zero configured errors; the second tiny fixture deliberately returns one grounded provider error, proving config-based reuse and error counting without a second app or external endpoint.
+- The CLI fails closed for held-out/adversarial, non-synthetic, or non-fixture endpoint inputs. Generated reports are ignored by Git. No AWS, Bedrock, provider, network, credentials, money-moving, or paid call occurred.
+- See `docs/ACCEPTANCE-2026-10-26.md` for actual evidence.
+
+## Today’s actual verification evidence (2026-10-26)
+
+- `make evals-check` — exit 0: regenerated and verified the 30 development, 20 held-out, and 10 adversarial structural fixtures remain separated.
+- `make eval-gate` — exit 0: evaluated 30 synthetic development cases across three workflows. Its default report recorded rules fact match `30/60`, basic-summary `60/60`, grounded `60/60`, and grounded retrieval recall@2 `60/60`; all default-workflow errors were `0` and fixture cost was `$0`.
+- `make eval-gate-check` — exit 0: reran the same CLI through `fixture://second-mock-v1`; its one deliberately configured grounded provider error was preserved and counted.
+- `git diff --check` — exit 0. No repair was needed.
 
 ## Done today (2026-10-25)
 
@@ -214,6 +229,7 @@ Repairs made during verification:
 - Deployment remains unprovisioned pending an approved Region, domain/DNS, AWS account access, explicit monthly budget, and permission to create EC2/EBS/public IPv4/IAM/security group/backup/logging resources. The public deployment must remain mock-only until authentication is added.
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
 - Policy retrieval has source provenance, keyword/vector API paths, and a manually verified UI evidence panel. Offline hash vectors remain development fixtures, not semantic embeddings or a retrieval-quality claim. Human review of source semantics remains required.
+- Eval Gate reports currently establish offline fixture behavior only. Before a paid adapter is evaluated, a human must review the expected-fact/policy labels and approve the selected model, endpoint, Region, budget, and price assumptions. Held-out and adversarial sets must remain isolated from development work.
 
 ## Exact commands
 
@@ -235,4 +251,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: choose the next daily scope. The recommended local follow-on is trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Human-review `fixtures/v1/expected-facts.json` and the source policy semantics remains pending. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: choose the next daily scope. For this Eval Gate, the smallest next step is a human review of development labels and rubric thresholds before connecting any approved adapter; preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.

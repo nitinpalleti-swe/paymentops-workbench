@@ -1,0 +1,9 @@
+{
+  "config_version": "eval-run-config-v1",
+  "endpoint": "fixture://second-mock-v1",
+  "adapter_version": "secondary-deterministic-fixture-v1",
+  "pricing": {"input_per_million": 0, "output_per_million": 0},
+  "fixture_overrides": {
+    "DEVELOPMENT-001": {"grounded": "provider_error"}
+  }
+}

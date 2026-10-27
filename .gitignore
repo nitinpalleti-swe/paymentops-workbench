@@ -1,5 +1,6 @@
 .DS_Store
 .env
+evals/out/
 infra/deploy.env
 infra/backups/
 .venv/

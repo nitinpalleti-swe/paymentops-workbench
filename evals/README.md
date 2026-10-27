@@ -1,3 +1,7 @@
 # Evals
 
-This directory is the future home of the reusable AI Eval Gate. Today's seed dataset contains only synthetic cases and mirrors the deterministic mock so the contract is reviewable before any model is introduced.
+This directory contains the reusable, local-first AI Eval Gate. The seed dataset contains only synthetic cases and mirrors the deterministic mock so the contract is reviewable before any model is introduced.
+
+Run `make eval-gate` to evaluate only `development-v1.jsonl` using the default fixture endpoint. It writes per-case JSON for the rules, basic-summary, and grounded workflows, along with `run.json` and a static `report.html` beneath the ignored `evals/out/` directory. Run `make eval-gate-check` to prove the same CLI works with a second configured endpoint fixture and counts its deliberately configured error.
+
+Each endpoint configuration is versioned and includes its adapter version plus explicit token-price assumptions. Fixture token counts are deterministic local estimates, not provider usage. A future paid adapter must report actual usage separately and must be explicitly approved. Claim support is deliberately `unscored`: a human reviews whether an output's substantive claims are actually justified. The CLI rejects held-out/adversarial data, non-synthetic rows, and non-fixture endpoints.
