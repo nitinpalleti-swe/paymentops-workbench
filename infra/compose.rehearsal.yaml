@@ -1,0 +1,50 @@
+# Isolated local recovery/rollback rehearsal. It intentionally has no host ports.
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg17-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - rehearsal_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+
+  api:
+    image: ${IMAGE_PREFIX:-paymentops}/api:${IMAGE_TAG:?set IMAGE_TAG}
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      AI_BASE_URL: http://ai:8000
+      AI_DEADLINE_MS: "750"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    networks: [internal]
+
+  ai:
+    image: ${IMAGE_PREFIX:-paymentops}/ai:${IMAGE_TAG:?set IMAGE_TAG}
+    environment:
+      PAYMENTOPS_ADAPTER_MODE: mock
+      PAYMENTOPS_AI_DEADLINE_SECONDS: "0.25"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+
+networks:
+  internal:
+    internal: true
+
+volumes:
+  rehearsal_pgdata:

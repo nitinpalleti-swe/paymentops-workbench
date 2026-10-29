@@ -2,6 +2,7 @@
 .env
 evals/out/
 infra/deploy.env
+infra/rehearsal.env
 infra/backups/
 .venv/
 __pycache__/

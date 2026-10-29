@@ -1,10 +1,30 @@
 # Project Status
 
-Last updated: 2026-10-26 (America/Chicago)
+Last updated: 2026-10-28 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-28) — recovery/release freeze, blocked checkpoint
+
+- Added a local-only isolated recovery Compose configuration (no host ports), a permission-restricted dump/restore rehearsal script, a read-only synthetic release-gate config, and `docs/RELEASE_RUNBOOK.md`. The release config freezes mock mode and records proposed rules, known limits, and pending human review; it does not claim release readiness.
+- Extended application rollback tooling to accept an isolated Compose file/project and service list while preserving production defaults. It remains application-only and intentionally never reverses migrations.
+- The local restore rehearsal dumped synthetic data to ignored `infra/backups/`, used a disposable no-network PostgreSQL container/volume, and never wrote to the live database volume. It then stopped at its row-count comparison due to a script/table-name mismatch: `policy_embeddings` was checked but migration V002 defines `policy_embedding_cache`.
+- Two focused repairs were used (shell syntax, then explicit isolated database creation). Per the session rule, the table-name issue was preserved without a third repair/retry. Application rollback was not run after this recovery blocker. See `docs/ACCEPTANCE-2026-10-28.md`.
+
+## Done today (2026-10-27) — mock performance baseline
+
+- Added `make performance-check`, a mock-only 60-request, concurrency-4 Eval Gate workload with correlated retrieval/provider/tool/total timings, p50/p95, token estimates, errors, failed-attempt count, cost estimate, and quality counters.
+- Compared rebuilding immutable synthetic context per request to caching it. The actual local benchmark preserved quality (`120/120` facts and retrieval recall@2) and cost ($0) while reducing total p50/p95 from `0.0379/0.0911 ms` to `0.0150/0.0217 ms` in that one mock run.
+- This is explicitly not live-model latency, a capacity forecast, or an AWS cost claim. See `docs/ACCEPTANCE-2026-10-27.md`.
+
+## Today’s actual verification evidence (2026-10-28)
+
+- `make performance-check` — exit 0: 60 mock-only synthetic requests at concurrency 4; correlated p50/p95 report and unchanged rubric checks passed.
+- `make test` — exit 0: Vite build, 10 Spring tests, and 7 FastAPI tests passed offline.
+- `make eval-gate-check` — exit 0: both configured fixture endpoints passed their expected checks.
+- Isolated recovery rehearsal — blocked accurately after two focused repairs; no third retry. Static Compose/shell validation and `git diff --check` passed.
 
 ## Done today (2026-10-26)
 
@@ -230,6 +250,7 @@ Repairs made during verification:
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
 - Policy retrieval has source provenance, keyword/vector API paths, and a manually verified UI evidence panel. Offline hash vectors remain development fixtures, not semantic embeddings or a retrieval-quality claim. Human review of source semantics remains required.
 - Eval Gate reports currently establish offline fixture behavior only. Before a paid adapter is evaluated, a human must review the expected-fact/policy labels and approve the selected model, endpoint, Region, budget, and price assumptions. Held-out and adversarial sets must remain isolated from development work.
+- Recovery rehearsal is not verified: `infra/scripts/rehearse-recovery.sh` needs its `policy_embeddings` comparison entry aligned to migration V002's `policy_embedding_cache`, then one isolated restore and application-rollback rehearsal. Do not call backups, restore, restart behavior, or rollback AWS-verified until that succeeds.
 
 ## Exact commands
 
@@ -251,4 +272,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: choose the next daily scope. For this Eval Gate, the smallest next step is a human review of development labels and rubric thresholds before connecting any approved adapter; preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: first decide whether to use a scope for the single preserved recovery-script repair and isolated rerun; do not continue this repair loop automatically. Then obtain human review of development labels and rubric thresholds before connecting any approved adapter; preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.

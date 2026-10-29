@@ -1,0 +1,9 @@
+# Recovery and release-freeze checkpoint — 2026-10-28
+
+- Added a read-only synthetic release configuration and runbook. It freezes mock adapter mode, the prompt/config version, proposed release rules, and known limits. Human claim scoring, approved latency/cost targets, authenticated access, AWS deployment, and live-model validation remain explicit blockers; this is not release-ready.
+- Added isolated-rehearsal Compose configuration with no host ports and an application rollback script that can target a separate Compose file/project and app-service list. Production defaults are unchanged: rollback remains application-only and never reverses database migrations.
+- The local recovery rehearsal created permission-restricted synthetic database dumps under ignored `infra/backups/` and used a disposable no-network PostgreSQL container plus disposable volume. It did not write to the live named database volume, and cleanup removed the disposable container/volume.
+- The rehearsal is **blocked, not passed**. First repair corrected a shell syntax error; second repair made the isolated target database explicit. The next run reached row comparison and failed because the script checks nonexistent `policy_embeddings`, while migration `V002` defines `policy_embedding_cache`. Per the two-focused-repair limit, no third repair/retry was performed. Application rollback was not attempted after this recovery blocker.
+- Static validation passed for the isolated Compose configuration and shell syntax after the two repairs. `make test`, `make performance-check`, `make eval-gate-check`, and `git diff --check` passed. No AWS, external endpoint, paid model, secret, or real-payment activity occurred.
+
+The precise next repair is to align the recovery comparison list with the migration table name, then rerun the isolated restore once and only then rehearse application rollback. This must not be represented as an AWS-verified recovery operation.

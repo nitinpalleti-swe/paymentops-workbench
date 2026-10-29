@@ -1,0 +1,20 @@
+{
+  "release_config_version": "release-gate-v1",
+  "scope": "synthetic-data-only, read-only demo release",
+  "prompt_version": "payment-investigation-summary-v1",
+  "adapter_mode": "mock",
+  "model_or_profile": "not selected; live inference disabled",
+  "evaluation_dataset": "evals/development-v1.jsonl",
+  "release_rules": {
+    "access_and_approval_tests": "all must pass before release",
+    "fabricated_source_ids": 0,
+    "minimum_human_reviewed_development_cases": 24,
+    "development_case_count": 30,
+    "latency_and_cost_targets": "pending owner review of mock baseline; do not invent a target"
+  },
+  "known_limits": [
+    "Human claim-support scoring is unscored and blocks release readiness.",
+    "No authenticated tenant identity; this remains a read-only synthetic demo.",
+    "No AWS deployment or live-model verification has occurred."
+  ]
+}

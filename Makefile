@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check eval-gate eval-gate-check
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check eval-gate eval-gate-check performance-check recovery-rehearsal
 
 setup:
 	python3 -m venv .venv
@@ -45,6 +45,12 @@ eval-gate:
 
 eval-gate-check:
 	python3.12 scripts/check_eval_gate.py
+
+performance-check:
+	python3.12 scripts/check_performance.py
+
+recovery-rehearsal:
+	./infra/scripts/rehearse-recovery.sh
 
 cases-check:
 	python3.12 scripts/check_cases.py

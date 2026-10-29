@@ -1,0 +1,9 @@
+{
+  "config_version": "eval-performance-config-v1",
+  "adapter_config": "paymentops-mock-v1.json",
+  "request_count": 60,
+  "concurrency": 4,
+  "top_k": 2,
+  "mode": "mock-only",
+  "notes": "No provider call is allowed by this configuration. Token values are local deterministic estimates."
+}
