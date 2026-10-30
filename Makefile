@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check eval-gate eval-gate-check performance-check recovery-rehearsal
+.PHONY: setup dev-web dev-api dev-ai db-up db-down test test-web test-api test-ai smoke health deploy-config deploy-build billing-alert-config policy-ingest policy-check retrieval-check evals-check eval-gate eval-gate-check performance-check recovery-rehearsal release-eval-preflight release-eval-check
 
 setup:
 	python3 -m venv .venv
@@ -51,6 +51,12 @@ performance-check:
 
 recovery-rehearsal:
 	./infra/scripts/rehearse-recovery.sh
+
+release-eval-preflight:
+	python3.12 scripts/release_eval_preflight.py --output evals/out/release-evaluation-preflight-v2.json
+
+release-eval-check:
+	python3.12 scripts/check_release_eval_preflight.py
 
 cases-check:
 	python3.12 scripts/check_cases.py

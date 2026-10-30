@@ -1,0 +1,24 @@
+{
+  "release_config_version": "release-gate-v2",
+  "scope": "synthetic-data-only, read-only demo release",
+  "prompt_version": "payment-investigation-summary-v1",
+  "adapter_mode": "mock",
+  "adapter_independence": "blocked_expected_facts_oracle",
+  "model_or_profile": "not selected; live inference disabled",
+  "heldout_dataset": "evals/heldout-v1.jsonl",
+  "adversarial_dataset": "evals/adversarial-v1.jsonl",
+  "release_rules": {
+    "access_and_approval_tests": "all must pass before release",
+    "fabricated_source_ids": 0,
+    "minimum_human_reviewed_development_cases": 24,
+    "development_case_count": 30,
+    "heldout_run_limit": 1,
+    "latency_and_cost_targets": "pending owner review; do not invent a target"
+  },
+  "release_status": "pending_human_review_and_independent_adapter",
+  "known_limits": [
+    "The deterministic mock derives output from expected_facts and cannot produce valid held-out quality evidence.",
+    "Factual-support and task-rubric reviews are missing.",
+    "No authenticated tenant identity, AWS deployment, or live-model verification has occurred."
+  ]
+}

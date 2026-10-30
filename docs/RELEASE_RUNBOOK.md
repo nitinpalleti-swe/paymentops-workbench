@@ -2,7 +2,7 @@
 
 ## Frozen scope
 
-The release candidate is the local, synthetic-only Payment Investigation Workbench with mock AI mode. Its frozen configuration is `infra/release/release-gate-v1.json`; it contains no secret, account, Region, model ID, or AWS permission. Capture the release commit with `git rev-parse HEAD` immediately before a release review. Do not deploy an uncommitted working tree.
+The release candidate is the local, synthetic-only Payment Investigation Workbench with mock AI mode. Its current release-evaluation configuration is `infra/release/release-gate-v2.json`; it contains no secret, account, Region, model ID, or AWS permission. Capture the release commit with `git rev-parse HEAD` immediately before a release review. Do not deploy an uncommitted working tree.
 
 The public/demo posture remains read-only: no real payment data, payment movement, provider ingestion, anonymous live inference, or authorization claim. Caddy is the only intended public service in the prepared deployment package; database, Spring, and AI ports remain private.
 
@@ -20,7 +20,7 @@ Application rollback never reverses a migration. Restore a database only from a 
 
 ## Release gate
 
-The proposed thresholds are in the frozen release config: all access/approval checks pass, no fabricated source ID in checked cases, and at least 24 of 30 development cases have human review under the agreed rubric. Human claim support, latency, and cost targets are intentionally pending; their absence means **not release-ready**, not “passing by default.” Keep held-out and adversarial fixtures out of development tuning.
+The proposed thresholds are in the release config: all access/approval checks pass, no fabricated source ID in checked cases, and at least 24 of 30 development cases have human review under the agreed rubric. Human claim support, latency, and cost targets are intentionally pending; their absence means **not release-ready**, not “passing by default.” Keep held-out and adversarial fixtures out of development tuning. The current mock adapter is not eligible for the held-out suite because it derives output from `expected_facts`; run `make release-eval-preflight` to preserve a provenance manifest and verify that block before any independent adapter is approved.
 
 ## AWS boundary
 

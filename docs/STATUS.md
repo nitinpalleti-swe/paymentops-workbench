@@ -1,10 +1,23 @@
 # Project Status
 
-Last updated: 2026-10-28 (America/Chicago)
+Last updated: 2026-10-29 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-29) — held-out release preflight, pending by design
+
+- Added release-gate v2, a provenance-only release-evaluation preflight, and a draft report. The preflight fingerprints the frozen 20 held-out and 10 adversarial synthetic cases, preserving case/source/rubric/schema references and source/config hashes without emitting expected-answer text.
+- The expected `PENDING` status is a safe block, not a passing quality result: the only adapter is a deterministic fixture that derives output from `expected_facts`, and factual-support/task-rubric human reviews remain missing. The one-run held-out limit remains unused; no held-out/adversarial case was submitted to an adapter.
+- `make release-eval-check` passed by verifying this expected block and the 20/10 manifests. `make evals-check` and `make test` passed. See `docs/ACCEPTANCE-2026-10-29.md` and `docs/RELEASE_EVALUATION_REPORT.md`.
+
+## Today’s actual verification evidence (2026-10-29)
+
+- `make release-eval-preflight` — expected exit `2`: wrote a local ignored manifest for release-gate v2 with held-out/adversarial counts, source/config hashes, and explicit blockers; it performed no evaluation call.
+- `make release-eval-check` — exit 0: confirmed the expected pending block, 20 held-out records, 10 adversarial records, and a one-run limit.
+- `make evals-check` — exit 0: dataset structural separation remains intact.
+- `make test` — exit 0: Vite build, 10 Spring tests, and 7 FastAPI tests passed offline. `git diff --check` — exit 0.
 
 ## Done today (2026-10-28) — recovery/release freeze, blocked checkpoint
 
@@ -250,6 +263,7 @@ Repairs made during verification:
 - AWS billing-alert deployment also needs an approved notification email, an account Billing principal to enable **Receive CloudWatch Billing Alerts** (allow about 15 minutes for the metric), and permission to create the SNS topic/subscription and CloudWatch alarm in `us-east-1`. An alarm cannot enforce a spending cap.
 - Policy retrieval has source provenance, keyword/vector API paths, and a manually verified UI evidence panel. Offline hash vectors remain development fixtures, not semantic embeddings or a retrieval-quality claim. Human review of source semantics remains required.
 - Eval Gate reports currently establish offline fixture behavior only. Before a paid adapter is evaluated, a human must review the expected-fact/policy labels and approve the selected model, endpoint, Region, budget, and price assumptions. Held-out and adversarial sets must remain isolated from development work.
+- Held-out release evaluation is intentionally pending, not failed quality: its deterministic fixture adapter uses expected labels and is ineligible. Before a one-time run, obtain human factual-support and task-rubric review, then introduce an independently approved adapter that receives case input/evidence only. Do not tune on, run, or expose held-out/adversarial expected labels in the meantime.
 - Recovery rehearsal is not verified: `infra/scripts/rehearse-recovery.sh` needs its `policy_embeddings` comparison entry aligned to migration V002's `policy_embedding_cache`, then one isolated restore and application-rollback rehearsal. Do not call backups, restore, restart behavior, or rollback AWS-verified until that succeeds.
 
 ## Exact commands
@@ -272,4 +286,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: first decide whether to use a scope for the single preserved recovery-script repair and isolated rerun; do not continue this repair loop automatically. Then obtain human review of development labels and rubric thresholds before connecting any approved adapter; preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: request a human factual-support and task-rubric review for the held-out release plan before any run, and separately decide whether to use a scope for the single preserved recovery-script repair and isolated rerun; do not continue either repair/evaluation loop automatically. Preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.
