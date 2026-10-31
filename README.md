@@ -2,9 +2,9 @@
 
 A local-first, synthetic-data-only workbench for investigating payment exceptions and evaluating AI-assisted review behavior before promotion. It demonstrates the backend concerns that matter in a real payment-operations system—ordered evidence, tenant-scoped reads, versioned policy provenance, failure boundaries, approvals, and evaluation gates—without connecting to payment rails or moving money.
 
-**Local demo:** [http://localhost:5173](http://localhost:5173) after the quick start below. There is no public demo or deployment yet.
+**Local demo:** [http://localhost:5173](http://localhost:5173) after the quick start below. The source repository is public; there is no public demo deployment yet.
 
-**UI evidence:** local acceptance on 2026-10-30 loaded `CASE-003`, showing a `DUPLICATE_EVENT` flag, the two duplicated provider deliveries, and policy `POL-DUPLICATE@1`. The screenshot is intentionally not committed until a confirmed public repository destination exists; see [publication evidence](docs/ACCEPTANCE-2026-10-30.md).
+**UI evidence:** local acceptance on 2026-10-30 loaded `CASE-003`, showing a `DUPLICATE_EVENT` flag, the two duplicated provider deliveries, and policy `POL-DUPLICATE@1`. The screenshot remains uncommitted; see [publication evidence](docs/ACCEPTANCE-2026-10-30.md).
 
 ## The problem
 
@@ -97,4 +97,4 @@ Full commands, raw boundaries, and limitations are recorded in [STATUS.md](docs/
 
 ## Publication status
 
-The repository is local-ready, but no GitHub remote, repository owner, or public/private visibility is configured. No GitHub push, tag, AWS deployment, or public URL has been created by this project. Once the user confirms the exact destination and visibility, push the verified commit and tag `v1.0.0` only after the publication checks pass.
+Source is publicly available at [github.com/nitinpalleti-swe/paymentops-workbench](https://github.com/nitinpalleti-swe/paymentops-workbench). The verified `main` history was pushed on 2026-10-31. No `v1.0.0` tag was created: the isolated recovery rehearsal and independent held-out evaluation gates remain pending. No AWS deployment or public demo URL exists.
