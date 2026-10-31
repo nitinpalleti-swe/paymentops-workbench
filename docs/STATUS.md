@@ -1,10 +1,24 @@
 # Project Status
 
-Last updated: 2026-10-29 (America/Chicago)
+Last updated: 2026-10-30 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
+
+## Done today (2026-10-30) — publication preparation, local-ready
+
+- Rewrote the root README into a recruiter-readable guide with the problem, local demo, architecture, quick start, measured local results, design decisions, limits, and direct links to contracts, evals, release evidence, and operations docs. Evals now document the reusable second-endpoint example and all local commands.
+- Performed real local browser acceptance for synthetic CASE-003: the UI displayed `DUPLICATE_EVENT`, `POL-DUPLICATE@1`, and its duplicate provider delivery evidence. The temporary API/web verification processes were stopped; the pre-existing port 5173 listener and local database were preserved.
+- Scanned the tracked tree and all reachable Git history for common credential/private-key patterns: 0 matches. Ignore checks confirmed `private/`, `infra/deploy.env`, and generated eval outputs remain excluded from Git.
+- No Git remote/destination is configured. No GitHub repo, push, tag, public visibility change, AWS deployment, public demo, model call, or payment operation was attempted. See `docs/ACCEPTANCE-2026-10-30.md`.
+
+## Today’s actual verification evidence (2026-10-30)
+
+- `make db-seed` and `make policy-ingest` — exit 0: verified migrations, synthetic fixture release, and eight offline-hash policy sections.
+- Browser at `http://localhost:5173` — CASE-003 selected and showed duplicate-delivery rule/policy/event evidence. This is local synthetic UI evidence only.
+- Full reachable-history common credential-pattern scan — `0` matches; ignore policy check — pass.
+- `make test`, `make evals-check`, `make eval-gate-check`, `make performance-check`, and `make release-eval-check` — exit 0. The release-evaluation check remains expected-pending rather than a quality claim. `git diff --check` — exit 0.
 
 ## Done today (2026-10-29) — held-out release preflight, pending by design
 
@@ -264,6 +278,7 @@ Repairs made during verification:
 - Policy retrieval has source provenance, keyword/vector API paths, and a manually verified UI evidence panel. Offline hash vectors remain development fixtures, not semantic embeddings or a retrieval-quality claim. Human review of source semantics remains required.
 - Eval Gate reports currently establish offline fixture behavior only. Before a paid adapter is evaluated, a human must review the expected-fact/policy labels and approve the selected model, endpoint, Region, budget, and price assumptions. Held-out and adversarial sets must remain isolated from development work.
 - Held-out release evaluation is intentionally pending, not failed quality: its deterministic fixture adapter uses expected labels and is ineligible. Before a one-time run, obtain human factual-support and task-rubric review, then introduce an independently approved adapter that receives case input/evidence only. Do not tune on, run, or expose held-out/adversarial expected labels in the meantime.
+- Publication is local-ready but blocked on one user decision: the exact GitHub owner/repository destination and whether it should be public or private. No push or `v1.0.0` tag is authorized until that decision is explicit and the existing checks are rerun on the final commit.
 - Recovery rehearsal is not verified: `infra/scripts/rehearse-recovery.sh` needs its `policy_embeddings` comparison entry aligned to migration V002's `policy_embedding_cache`, then one isolated restore and application-rollback rehearsal. Do not call backups, restore, restart behavior, or rollback AWS-verified until that succeeds.
 
 ## Exact commands
@@ -286,4 +301,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: request a human factual-support and task-rubric review for the held-out release plan before any run, and separately decide whether to use a scope for the single preserved recovery-script repair and isolated rerun; do not continue either repair/evaluation loop automatically. Preserve held-out/adversarial isolation. The broader recommended follow-on remains trusted tenant identity and access, replacing caller-controlled tenant IDs before any public demo. Keep vectors labeled offline-only until an approved provider run exists; do not begin public deployment or Bedrock without the separately recorded Region/domain/budget/access approvals. Python service migration to 3.12 remains deferred. Stop here for today's scope.
+Next session: once the user confirms the exact GitHub owner/repository and public/private visibility, rerun publication checks, push the final commit, and create `v1.0.0` only if all checks pass. Separately request human factual-support/task-rubric review before any held-out run, and decide whether to use a future scope for the single preserved recovery-script repair. Preserve held-out/adversarial isolation. Do not begin public deployment or Bedrock without separately recorded Region/domain/budget/access approvals. Stop here for today's scope.
