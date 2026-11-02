@@ -1,15 +1,21 @@
 # Project Status
 
-Last updated: 2026-10-31 (America/Chicago)
+Last updated: 2026-11-01 (America/Chicago)
 
 ## Purpose and safety boundary
 
 Payment Investigation Workbench is a portfolio-grade, local-first system for investigating synthetic payment cases. The reusable AI Eval Gate will later score model behavior before promotion. This repository must never contain production payment data, secrets, or code that moves real money. Career planning and other personal notes belong outside this public project (for example, an ignored `private/` directory).
 
+## Done today (2026-11-01) — local recovery and rollback rehearsal
+
+- Corrected the isolated recovery script's row-count table list from the nonexistent `policy_embeddings` to migration V002's `policy_embedding_cache`. `make recovery-rehearsal` passed: a synthetic logical dump restored to a disposable `--network none` PostgreSQL container with matching row counts and migration checksums.
+- Built local candidate API/AI images as `local-20261101`, started the no-host-port `paymentops-rehearsal` stack, then rolled only API and AI back to the prior `local-20261015` images. Both private health checks passed; PostgreSQL was not rolled back. The disposable containers, network, volume, and temporary env file were removed afterward. The live local PostgreSQL volume was preserved.
+- Held-out/adversarial evaluation remains intentionally pending. No held-out case was sent to an adapter because the only configured fixture reads `expected_facts`; human factual-support/task-rubric review and an independently approved adapter/config are still required. No model, AWS, payment, or paid call occurred.
+
 ## Done today (2026-10-31) — authorized GitHub publication
 
 - Created the public GitHub repository at `https://github.com/nitinpalleti-swe/paymentops-workbench`, added it as `origin`, and pushed the previously verified `main` history. The repository contains synthetic fixtures only; no secrets, AWS resources, model calls, payments, or public deployment were created.
-- Deliberately withheld a `v1.0.0` tag. The isolated restore/recovery rehearsal still has its documented table-name blocker and the held-out evaluation still lacks an independent adapter plus human factual-support/task-rubric review.
+- Deliberately withheld a `v1.0.0` tag. The held-out evaluation still lacks an independent adapter plus human factual-support/task-rubric review.
 - Publication is source availability, not service readiness: there is no public demo URL, deployment, or live inference.
 
 ## Done today (2026-10-30) — publication preparation, local-ready
@@ -285,7 +291,7 @@ Repairs made during verification:
 - Eval Gate reports currently establish offline fixture behavior only. Before a paid adapter is evaluated, a human must review the expected-fact/policy labels and approve the selected model, endpoint, Region, budget, and price assumptions. Held-out and adversarial sets must remain isolated from development work.
 - Held-out release evaluation is intentionally pending, not failed quality: its deterministic fixture adapter uses expected labels and is ineligible. Before a one-time run, obtain human factual-support and task-rubric review, then introduce an independently approved adapter that receives case input/evidence only. Do not tune on, run, or expose held-out/adversarial expected labels in the meantime.
 - The source repository is public at `https://github.com/nitinpalleti-swe/paymentops-workbench`. `main` was pushed on 2026-10-31 after the recorded publication checks. No `v1.0.0` tag is authorized because the recovery rehearsal and independent held-out evaluation gates remain unresolved.
-- Recovery rehearsal is not verified: `infra/scripts/rehearse-recovery.sh` needs its `policy_embeddings` comparison entry aligned to migration V002's `policy_embedding_cache`, then one isolated restore and application-rollback rehearsal. Do not call backups, restore, restart behavior, or rollback AWS-verified until that succeeds.
+- Local logical restore and isolated application-only rollback rehearsals passed on 2026-11-01. Do not call backups, restore, restart behavior, or rollback AWS-verified: the result does not cover AWS/EBS snapshots, availability, recovery objectives, or cloud permissions.
 
 ## Exact commands
 
@@ -307,4 +313,4 @@ colima stop
 
 ## Next action (next session, not today)
 
-Next session: separately request human factual-support/task-rubric review before any held-out run, and decide whether to use a future scope for the single preserved recovery-script repair. Preserve held-out/adversarial isolation. Do not begin public deployment or Bedrock without separately recorded Region/domain/budget/access approvals. Do not create `v1.0.0` until the documented recovery and independent-evaluation gates pass. Stop here for today's scope.
+Next session: request human factual-support/task-rubric review before any held-out run and introduce an independently approved adapter that receives case/evidence input only, with frozen model/config/prompt/cost bounds. Preserve held-out/adversarial isolation. Do not begin public deployment or Bedrock without separately recorded Region/domain/budget/access approvals. Do not create `v1.0.0` until the independent evaluation gate passes. Stop here for today's scope.

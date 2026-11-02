@@ -40,7 +40,7 @@ fi
 docker cp "$DUMP" "$CONTAINER:/tmp/rehearsal.dump"
 docker exec "$CONTAINER" pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists /tmp/rehearsal.dump
 
-tables="schema_migrations fixture_releases tenants payment_cases payment_events policies case_policies policy_source_releases policy_sections policy_embeddings investigation_drafts investigation_approval_events"
+tables="schema_migrations fixture_releases tenants payment_cases payment_events policies case_policies policy_source_releases policy_sections policy_embedding_cache investigation_drafts investigation_approval_events"
 for table in $tables; do
   live="$(docker compose exec -T postgres psql -X -A -t -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM $table")"
   restored="$(docker exec "$CONTAINER" psql -X -A -t -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM $table")"

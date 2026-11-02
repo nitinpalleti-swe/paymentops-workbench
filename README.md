@@ -84,7 +84,7 @@ Full commands, raw boundaries, and limitations are recorded in [STATUS.md](docs/
 - Tenant selection is caller-controlled and is **not** authentication or authorization.
 - Vector retrieval uses a deterministic offline fixture, not a semantic embedding-quality claim.
 - Bedrock, a public AWS demo, and the held-out evaluation remain unverified and blocked on the documented access, budget, independent-adapter, and human-review gates.
-- The local recovery rehearsal has one recorded table-name blocker; do not claim a verified restore or rollback yet.
+- The local logical restore and application-only rollback rehearsals passed once on 2026-11-01. This is not an AWS snapshot restore, HA, or recovery-time guarantee.
 
 ## Explore the implementation
 
@@ -97,4 +97,4 @@ Full commands, raw boundaries, and limitations are recorded in [STATUS.md](docs/
 
 ## Publication status
 
-Source is publicly available at [github.com/nitinpalleti-swe/paymentops-workbench](https://github.com/nitinpalleti-swe/paymentops-workbench). The verified `main` history was pushed on 2026-10-31. No `v1.0.0` tag was created: the isolated recovery rehearsal and independent held-out evaluation gates remain pending. No AWS deployment or public demo URL exists.
+Source is publicly available at [github.com/nitinpalleti-swe/paymentops-workbench](https://github.com/nitinpalleti-swe/paymentops-workbench). The verified `main` history was pushed on 2026-10-31. No `v1.0.0` tag was created: independent held-out evaluation and human review gates remain pending. No AWS deployment or public demo URL exists.

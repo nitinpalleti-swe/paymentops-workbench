@@ -12,6 +12,8 @@ Run `make recovery-rehearsal` while the local Compose database is healthy. It wr
 
 This proves only a local logical restore at one point in time. It is not an AWS/EBS snapshot restore, HA test, or recovery-point/recovery-time guarantee.
 
+The scripted logical restore and isolated application rollback rehearsal passed once on 2026-11-01 using synthetic data. Repeat the rehearsal after any migration, backup-tooling, or image-build change; one local result does not establish cloud recovery readiness.
+
 ## Isolated application rollback rehearsal
 
 `infra/compose.rehearsal.yaml` has no host ports and uses a separate project/volume. First tag the prior verified local images and build the candidate image tags. Start the rehearsal project, verify AI and API health from inside the private network, then invoke `rollback-app.sh` with `COMPOSE_FILE=infra/compose.rehearsal.yaml`, `COMPOSE_PROJECT_NAME=paymentops-rehearsal`, and `ROLLBACK_SERVICES='api ai'`. Confirm the two app services restart on the prior tag; PostgreSQL is intentionally not changed.
