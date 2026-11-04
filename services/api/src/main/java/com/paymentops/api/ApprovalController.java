@@ -15,6 +15,11 @@ import java.util.UUID;
 class ApprovalController {
     private final ApprovalService service;
     ApprovalController(ApprovalService service) { this.service = service; }
+    @GetMapping DraftResponse current(@RequestParam String tenantId, @PathVariable String caseId) {
+        var draft = service.current(tenantId, caseId);
+        if (draft == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No draft for this tenant and case");
+        return draft;
+    }
     @PostMapping DraftResponse save(@RequestParam String tenantId, @PathVariable String caseId, @RequestBody DraftCommand body) { return service.save(tenantId, caseId, body); }
     @PostMapping("/approve") DraftResponse approve(@RequestParam String tenantId, @PathVariable String caseId, @RequestBody VersionCommand body) { return service.approve(tenantId, caseId, body); }
 }
@@ -28,6 +33,12 @@ class ApprovalService {
     private final JdbcClient jdbc;
     private static final String REVIEWER = "synthetic-reviewer-001";
     ApprovalService(JdbcClient jdbc) { this.jdbc = jdbc; }
+
+    @Transactional
+    DraftResponse current(String tenant, String caseId) {
+        if (tenant == null || tenant.isBlank()) throw bad("tenantId is required");
+        return findForUpdate(tenant, caseId);
+    }
 
     @Transactional
     DraftResponse save(String tenant, String caseId, DraftCommand body) {
