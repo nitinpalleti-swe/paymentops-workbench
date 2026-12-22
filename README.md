@@ -18,7 +18,7 @@ Payment investigation is an evidence problem, not a text-generation problem. An 
 | Business API | Spring Boot tenant-scoped case/policy APIs, PostgreSQL transactions, request budgets, and structured failures. |
 | AI boundary | FastAPI schema validation and deterministic mock by default; optional Bedrock adapter is disabled unless separately configured. |
 | Evidence retrieval | Keyword and offline-only vector-fixture paths with policy provenance, tenant/effective-date filters, and source citations. |
-| Approval workflow | Versioned synthetic review drafts, optimistic concurrency, and one durable approval audit event. |
+| Approval workflow | Versioned synthetic review drafts, optimistic concurrency, and one durable approval audit event, recorded under a fixed synthetic reviewer. |
 | Eval Gate | Versioned development/held-out/adversarial fixtures, reusable offline reports, metrics, and a release-evaluation provenance block. |
 | Operations | Docker Compose, private production service ports, Caddy plan, backup/rollback preparation, and a read-only release runbook. |
 
@@ -82,6 +82,7 @@ Full commands, raw boundaries, and limitations are recorded in [STATUS.md](docs/
 
 - This is a local synthetic demonstration, not a payment system, production tenancy implementation, or automated financial decision maker.
 - Tenant selection is caller-controlled and is **not** authentication or authorization.
+- Author and reviewer are the same hard-coded synthetic identity, so an approval does not prove that a second person reviewed anything. The draft and approval endpoints have no automated tests yet.
 - Vector retrieval uses a deterministic offline fixture, not a semantic embedding-quality claim.
 - Bedrock, a public AWS demo, and the held-out evaluation remain unverified and blocked on the documented access, budget, independent-adapter, and human-review gates.
 - The local logical restore and application-only rollback rehearsals passed once on 2026-11-01. This is not an AWS snapshot restore, HA, or recovery-time guarantee.

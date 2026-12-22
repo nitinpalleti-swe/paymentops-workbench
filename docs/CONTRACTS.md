@@ -54,6 +54,16 @@ Schema validity is not factual correctness: it proves fields, identifiers, and a
 
 No endpoint authorizes, captures, refunds, or otherwise moves money.
 
+## Review drafts and approval: Browser → Spring → PostgreSQL
+
+One draft per tenant and case. All three calls take `?tenantId=`, which is caller-supplied and not authorization.
+
+- `GET /api/cases/{caseId}/draft` returns the draft, or `404` when there is none.
+- `POST /api/cases/{caseId}/draft` with `{"note": "...", "expectedVersion": 1}` creates or updates it. The note is 1–2000 characters. Omit `expectedVersion` (or send `0`) for the first save. A stale version or an already approved draft returns `409`.
+- `POST /api/cases/{caseId}/draft/approve` with `{"expectedVersion": 1}` approves that exact version and writes one row to `investigation_approval_events` in the same transaction. Repeating the same call returns the approved draft without a second event; any other version returns `409`.
+
+Response fields: `draftId`, `tenantId`, `caseId`, `authorId`, `note`, `version`, `reviewStatus` (`DRAFT` or `APPROVED`), `reviewerId`. Author and reviewer are both the constant `synthetic-reviewer-001`, so this shows version control and an audit record, not separation of duties.
+
 ## Optional Bedrock Converse adapter
 
 The FastAPI service defaults to `PAYMENTOPS_ADAPTER_MODE=mock`. In that mode it imports no AWS credential, contacts no AWS endpoint, and remains the only mode used by automated tests.
